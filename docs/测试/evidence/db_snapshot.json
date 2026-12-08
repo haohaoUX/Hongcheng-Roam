@@ -1,0 +1,46 @@
+{
+  "db_path": "D:\\杂货铺\\大三上课程\\软件工程与项目管理\\小组任务\\洪城漫游\\backend\\nanchang_trip.sqlite3",
+  "tables": [
+    "favorite",
+    "poi",
+    "poi_tag",
+    "route",
+    "route_item",
+    "tag",
+    "visited"
+  ],
+  "table_count": 7,
+  "poi_total": 37,
+  "poi_types": {
+    "facility": 3,
+    "food": 8,
+    "leisure": 4,
+    "spot": 22
+  },
+  "poi_districts": {
+    "东湖区": 10,
+    "新建区": 7,
+    "红谷滩区": 7,
+    "西湖区": 7,
+    "青云谱区": 1,
+    "青山湖区": 5
+  },
+  "routes": [
+    {
+      "route_id": 1,
+      "name": "路线1",
+      "gen_mode": "smart",
+      "travel_mode": "driving",
+      "total_minutes": 294,
+      "items": 4
+    },
+    {
+      "route_id": 2,
+      "name": "路线2",
+      "gen_mode": "manual",
+      "travel_mode": "driving",
+      "total_minutes": 226,
+      "items": 3
+    }
+  ]
+}

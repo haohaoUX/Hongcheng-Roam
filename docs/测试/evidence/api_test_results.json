@@ -1,0 +1,280 @@
+{
+  "total": 30,
+  "passed": 30,
+  "failed": 0,
+  "not_run": 0,
+  "executed_at": "2026-12-09 00:19:02",
+  "base_url": "http://127.0.0.1:8000",
+  "results": [
+    {
+      "case_id": "TC-API-001",
+      "fr": "FR-02",
+      "title": "点位列表返回 37 条",
+      "expected": "total=37",
+      "actual": "HTTP 200，total=37",
+      "status": "通过",
+      "evidence": "GET /api/pois?page_size=100"
+    },
+    {
+      "case_id": "TC-API-002",
+      "fr": "FR-03",
+      "title": "东湖区 + 景点筛选",
+      "expected": "仅返回东湖区景点且数量大于 0",
+      "actual": "HTTP 200，返回 6 条，区域=['东湖区']，类型=['spot']",
+      "status": "通过",
+      "evidence": "GET /api/pois?district=东湖区&type=spot&page_size=100"
+    },
+    {
+      "case_id": "TC-API-003",
+      "fr": "FR-06",
+      "title": "关键词搜索滕王阁",
+      "expected": "返回名称包含滕王阁的点位",
+      "actual": "HTTP 200，total=1，名称=['滕王阁']",
+      "status": "通过",
+      "evidence": "GET /api/pois?keyword=滕王阁"
+    },
+    {
+      "case_id": "TC-API-004",
+      "fr": "FR-06",
+      "title": "无匹配关键词",
+      "expected": "total=0",
+      "actual": "HTTP 200，total=0",
+      "status": "通过",
+      "evidence": "GET /api/pois?keyword=不存在xyz"
+    },
+    {
+      "case_id": "TC-API-005",
+      "fr": "FR-11/12",
+      "title": "景点详情字段与门票",
+      "expected": "名称、停留时长、门票齐全",
+      "actual": "HTTP 200，name=滕王阁，stay=90，ticket=门票 ¥50",
+      "status": "通过",
+      "evidence": "GET /api/pois/1"
+    },
+    {
+      "case_id": "TC-API-006",
+      "fr": "FR-11",
+      "title": "不存在点位返回 404",
+      "expected": "HTTP 404",
+      "actual": "HTTP 404，detail=点位不存在",
+      "status": "通过",
+      "evidence": "GET /api/pois/999999"
+    },
+    {
+      "case_id": "TC-API-007",
+      "fr": "FR-14",
+      "title": "周边点位按距离升序",
+      "expected": "距离均 ≤1000 且升序",
+      "actual": "HTTP 200，返回 3 条，距离=[475, 732, 983]",
+      "status": "通过",
+      "evidence": "GET /api/pois/1/nearby?radius=1000"
+    },
+    {
+      "case_id": "TC-API-008",
+      "fr": "FR-14",
+      "title": "周边类型过滤",
+      "expected": "仅返回景点且数量大于 0",
+      "actual": "HTTP 200，数量=5，类型=['spot']",
+      "status": "通过",
+      "evidence": "GET /api/pois/1/nearby?radius=2000&type=spot"
+    },
+    {
+      "case_id": "TC-API-009",
+      "fr": "FR-24",
+      "title": "空清单生成被拦截",
+      "expected": "HTTP 422",
+      "actual": "HTTP 422，detail=请先添加点位",
+      "status": "通过",
+      "evidence": "POST /api/routes poi_ids=[]"
+    },
+    {
+      "case_id": "TC-API-010",
+      "fr": "FR-24",
+      "title": "重复点位被拦截",
+      "expected": "HTTP 409",
+      "actual": "HTTP 409，detail=同一点位不能重复",
+      "status": "通过",
+      "evidence": "POST /api/routes poi_ids=[1,1]"
+    },
+    {
+      "case_id": "TC-API-011",
+      "fr": "FR-24",
+      "title": "配套服务点位被拦截",
+      "expected": "HTTP 400 且提示配套服务不能加入路线",
+      "actual": "HTTP 400，detail=配套服务点位不能加入路线",
+      "status": "通过",
+      "evidence": "POST /api/routes poi_ids=[35]"
+    },
+    {
+      "case_id": "TC-API-012",
+      "fr": "FR-24",
+      "title": "无效点位被拦截",
+      "expected": "HTTP 400",
+      "actual": "HTTP 400，detail=存在无效点位",
+      "status": "通过",
+      "evidence": "POST /api/routes poi_ids=[999999]"
+    },
+    {
+      "case_id": "TC-API-013",
+      "fr": "FR-23/24",
+      "title": "非法生成模式被拦截",
+      "expected": "HTTP 422",
+      "actual": "HTTP 422，detail=[{'type': 'string_pattern_mismatch', 'loc': ['body', 'gen_mode'], 'msg': \"String should match pattern '^(smart|manual)$'\", 'input': 'bad', 'ctx': {'pattern': '^(smart|manual)$'}}]",
+      "status": "通过",
+      "evidence": "POST /api/routes gen_mode=bad"
+    },
+    {
+      "case_id": "TC-API-014",
+      "fr": "FR-29",
+      "title": "非法出行方式被拦截",
+      "expected": "HTTP 422",
+      "actual": "HTTP 422，detail=[{'type': 'string_pattern_mismatch', 'loc': ['body', 'travel_mode'], 'msg': \"String should match pattern '^(driving|walking)$'\", 'input': 'bad', 'ctx': {'pattern': '^(driving|walking)$'}}]",
+      "status": "通过",
+      "evidence": "POST /api/routes travel_mode=bad"
+    },
+    {
+      "case_id": "TC-API-015",
+      "fr": "FR-29",
+      "title": "三点样例驾车 201 分钟",
+      "expected": "201 分钟且顺序 1→2→4",
+      "actual": "HTTP 201，route_id=3，total=201，items=[(1, 1), (2, 2), (3, 4)]",
+      "status": "通过",
+      "evidence": "POST /api/routes"
+    },
+    {
+      "case_id": "TC-API-016",
+      "fr": "FR-27",
+      "title": "路线详情含坐标与备注",
+      "expected": "3 条 item、坐标、备注齐全",
+      "actual": "HTTP 200，items=[(1, 1, '上午登阁'), (2, 2, '中午吃饭'), (3, 4, '傍晚看喷泉')]",
+      "status": "通过",
+      "evidence": "GET /api/routes/3"
+    },
+    {
+      "case_id": "TC-API-017",
+      "fr": "FR-29",
+      "title": "三点样例步行 259 分钟",
+      "expected": "259 分钟且模式 walking",
+      "actual": "HTTP 200，total=259，mode=walking",
+      "status": "通过",
+      "evidence": "PUT /api/routes/3/items"
+    },
+    {
+      "case_id": "TC-API-018",
+      "fr": "FR-28",
+      "title": "路线顺序微调并重算",
+      "expected": "顺序 1→4→2 且时长变化",
+      "actual": "HTTP 200，total=268，顺序=[1, 4, 2]",
+      "status": "通过",
+      "evidence": "PUT /api/routes/3/items"
+    },
+    {
+      "case_id": "TC-API-019",
+      "fr": "FR-26",
+      "title": "路线重命名",
+      "expected": "名称更新成功",
+      "actual": "HTTP 200，name=API验收样例路线-改名",
+      "status": "通过",
+      "evidence": "PATCH /api/routes/3"
+    },
+    {
+      "case_id": "TC-API-020",
+      "fr": "FR-26",
+      "title": "空名称被拦截",
+      "expected": "HTTP 400/422",
+      "actual": "HTTP 400，detail=路线名称不能为空",
+      "status": "通过",
+      "evidence": "PATCH /api/routes/3 name=空"
+    },
+    {
+      "case_id": "TC-API-021",
+      "fr": "FR-26",
+      "title": "非字符串名称被拦截",
+      "expected": "HTTP 400/422（不得 500）",
+      "actual": "HTTP 422，响应={'detail': [{'type': 'string_type', 'loc': ['body', 'name'], 'msg': 'Input should be a valid string', 'input': 123}]}",
+      "status": "通过",
+      "evidence": "PATCH /api/routes/3 name=123"
+    },
+    {
+      "case_id": "TC-API-022",
+      "fr": "FR-30",
+      "title": "复制路线生成独立副本",
+      "expected": "副本名称与 3 条 item",
+      "actual": "HTTP 201，copy_id=4，name=API验收样例路线-改名 副本，items=3",
+      "status": "通过",
+      "evidence": "POST /api/routes/3/copy"
+    },
+    {
+      "case_id": "TC-API-023",
+      "fr": "FR-25",
+      "title": "路线列表返回摘要",
+      "expected": "至少 2 条，含点位数与时长",
+      "actual": "HTTP 200，routes=[(1, 4, 294), (2, 3, 226), (3, 3, 268), (4, 3, 268)]",
+      "status": "通过",
+      "evidence": "GET /api/routes"
+    },
+    {
+      "case_id": "TC-API-024",
+      "fr": "FR-27",
+      "title": "不存在路线返回 404",
+      "expected": "HTTP 404",
+      "actual": "HTTP 404，detail=路线不存在",
+      "status": "通过",
+      "evidence": "GET /api/routes/999999"
+    },
+    {
+      "case_id": "TC-API-025",
+      "fr": "NFR-SEC-04",
+      "title": "CORS 白名单允许 5173",
+      "expected": "返回 Access-Control-Allow-Origin",
+      "actual": "HTTP 200，ACAO=http://127.0.0.1:5173",
+      "status": "通过",
+      "evidence": "GET /api/pois Origin:http://127.0.0.1:5173"
+    },
+    {
+      "case_id": "TC-API-026",
+      "fr": "NFR-SEC-04",
+      "title": "CORS 非白名单来源拒绝",
+      "expected": "不返回 Access-Control-Allow-Origin",
+      "actual": "HTTP 200，ACAO=None",
+      "status": "通过",
+      "evidence": "GET /api/pois Origin:http://evil.example"
+    },
+    {
+      "case_id": "TC-API-027",
+      "fr": "NFR-SEC-01",
+      "title": "搜索关键词长度上限",
+      "expected": "HTTP 422",
+      "actual": "HTTP 422，detail=[{'type': 'string_too_long', 'loc': ['query', 'keyword'], 'msg': 'String should have at most 50 characters', 'input': '测",
+      "status": "通过",
+      "evidence": "GET /api/pois?keyword=51字"
+    },
+    {
+      "case_id": "TC-API-028",
+      "fr": "FR-16",
+      "title": "分页上限约束",
+      "expected": "HTTP 422",
+      "actual": "HTTP 422，detail=[{'type': 'less_than_equal', 'loc': ['query', 'page_size'], 'msg': 'Input should be less than or equal to 100', 'input':",
+      "status": "通过",
+      "evidence": "GET /api/pois?page_size=101"
+    },
+    {
+      "case_id": "TC-API-029",
+      "fr": "FR-26",
+      "title": "测试数据清理",
+      "expected": "临时路线全部删除",
+      "actual": "[{\"route_id\": 4, \"status\": 200, \"payload\": {\"code\": 0, \"message\": \"路线已删除\", \"data\": null}}, {\"route_id\": 3, \"status\": 200, \"payload\": {\"code\": 0, \"message\": \"路线已删除\", \"data\": null}}]",
+      "status": "通过",
+      "evidence": "DELETE /api/routes/{id}"
+    },
+    {
+      "case_id": "TC-API-030",
+      "fr": "FR-26",
+      "title": "删除不存在路线",
+      "expected": "HTTP 404",
+      "actual": "404",
+      "status": "通过",
+      "evidence": "DELETE /api/routes/999999"
+    }
+  ]
+}

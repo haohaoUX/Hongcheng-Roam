@@ -15,10 +15,12 @@
 { "code": 0, "message": "success", "data": { } }
 ```
 
-**失败响应**
+**失败响应（当前实现）**
 ```json
-{ "code": 40001, "message": "参数校验失败", "data": null }
+{ "detail": "点位不存在" }
 ```
+
+说明：设计初稿的统一包络 `{ "code": 40001, "message": "参数校验失败", "data": null }` 尚未落地。当前所有业务异常由 FastAPI `HTTPException` 直接返回 `detail` 字段，前端 `src/api/http.js` 读取 `detail` 作为提示文本；若后续要统一包络，需要加全局异常处理器并同步改前端。
 
 ### 2. HTTP 状态码
 
@@ -37,7 +39,7 @@
 请求参数：`page`（默认 1）、`page_size`（默认 20，最大 100）。
 分页响应 data 结构：
 ```json
-{ "total": 36, "page": 1, "page_size": 20, "items": [ ] }
+{ "total": 37, "page": 1, "page_size": 20, "items": [ ] }
 ```
 
 ### 4. 枚举值
@@ -109,7 +111,7 @@ GET /api/pois?type=spot,leisure&district=东湖区,西湖区&page=1&page_size=20
 | 参数 | 类型 | 默认 | 说明 |
 |------|------|------|------|
 | radius | int | 500 | 半径（米），最大 2000 |
-| type | string | 全部 | 类型过滤 |
+| type | string | 全部 | 类型过滤，逗号分隔：`spot` / `food` / `leisure` / `facility` |
 
 **响应示例**
 ```json
@@ -137,13 +139,15 @@ GET /api/pois?type=spot,leisure&district=东湖区,西湖区&page=1&page_size=20
 | gen_mode | string | 是 | `smart` / `manual` |
 | poi_ids | int[] | 是 | 待选点位 ID 序列，不能为空 |
 | travel_mode | string | 否 | `driving` / `walking`，默认驾车 |
+| notes | object | 否 | 生成前备注映射：`{ "poi_id": "备注" }`，值建议不超过 50 字 |
 
 **请求示例**
 ```json
 {
   "gen_mode": "smart",
   "poi_ids": [1, 6, 13],
-  "travel_mode": "driving"
+  "travel_mode": "driving",
+  "notes": { "13": "午餐吃拌粉" }
 }
 ```
 
@@ -153,11 +157,14 @@ GET /api/pois?type=spot,leisure&district=东湖区,西湖区&page=1&page_size=20
   "code": 0, "message": "路线生成成功",
   "data": {
     "route_id": 1, "name": "路线1", "gen_mode": "smart",
-    "total_minutes": 265,
+    "travel_mode": "driving", "total_minutes": 265,
     "items": [
-      { "seq": 1, "poi_id": 1, "name": "滕王阁", "stay_minutes": 90, "user_note": null },
-      { "seq": 2, "poi_id": 13, "name": "老南昌瓦罐汤馆", "stay_minutes": 40, "user_note": null },
-      { "seq": 3, "poi_id": 6, "name": "万寿宫历史文化街区", "stay_minutes": 90, "user_note": null }
+      { "seq": 1, "poi_id": 1, "name": "滕王阁", "stay_minutes": 90,
+        "longitude": 115.887, "latitude": 28.683, "user_note": null },
+      { "seq": 2, "poi_id": 13, "name": "南昌瓦罐汤（珠宝街店）", "stay_minutes": 40,
+        "longitude": 115.889, "latitude": 28.679, "user_note": "午餐吃拌粉" },
+      { "seq": 3, "poi_id": 6, "name": "万寿宫历史文化街区", "stay_minutes": 90,
+        "longitude": 115.891, "latitude": 28.677, "user_note": null }
     ]
   }
 }
@@ -175,7 +182,7 @@ GET /api/pois?type=spot,leisure&district=东湖区,西湖区&page=1&page_size=20
 {
   "code": 0, "message": "success",
   "data": [
-    { "route_id": 1, "name": "路线1", "gen_mode": "smart",
+    { "route_id": 1, "name": "路线1", "gen_mode": "smart", "travel_mode": "driving",
       "poi_count": 3, "total_minutes": 265, "created_at": "2026-11-10 15:20:00" }
   ]
 }
@@ -188,11 +195,12 @@ GET /api/pois?type=spot,leisure&district=东湖区,西湖区&page=1&page_size=20
 {
   "code": 0, "message": "success",
   "data": {
-    "route_id": 1, "name": "路线1", "gen_mode": "smart", "total_minutes": 265,
+    "route_id": 1, "name": "路线1", "gen_mode": "smart",
+    "travel_mode": "driving", "total_minutes": 265,
     "items": [
-      { "seq": 1, "poi_id": 1, "name": "滕王阁", "type": "spot",
+      { "seq": 1, "poi_id": 1, "name": "滕王阁",
         "longitude": 115.887, "latitude": 28.683,
-        "stay_minutes": 90, "open_time": "08:00 - 22:00", "user_note": null }
+        "stay_minutes": 90, "user_note": null }
     ]
   }
 }
@@ -205,7 +213,7 @@ GET /api/pois?type=spot,leisure&district=东湖区,西湖区&page=1&page_size=20
 ```json
 { "name": "南昌一日精华游" }
 ```
-**响应**：返回更新后的路线概要（200）。
+**响应**：返回更新后的路线概要（200，含 `travel_mode`）。
 
 ### 5. PUT /api/routes/{route_id}/items —— 顺序微调/备注
 
@@ -216,17 +224,20 @@ GET /api/pois?type=spot,leisure&district=东湖区,西湖区&page=1&page_size=20
     { "poi_id": 6, "user_note": "晚上逛夜景" },
     { "poi_id": 1, "user_note": null },
     { "poi_id": 13, "user_note": null }
-  ]
+  ],
+  "travel_mode": "driving"
 }
 ```
-后端按数组顺序重排 seq，重新计算 total_minutes，返回完整路线详情。
+`travel_mode` 可选，`driving` / `walking`，默认 `driving`；后端按数组顺序重排 seq，用该出行方式重新计算 `total_minutes`，并把该值写回 `route.travel_mode`，返回完整路线详情。`items[].user_note` 为空表示清除该条备注。
+
+> 当前实现说明：前端已接入（行程条目拖拽 + 上下移按钮），调用 `updateRouteItems` 时带当前 `travel_mode`，成功后刷新小地图与总时长（FR-28、FR-29 已实现）。
 
 ### 6. POST /api/routes/{route_id}/copy —— 复制路线
 
 **响应（201）**
 ```json
 { "code": 0, "message": "复制成功",
-  "data": { "route_id": 2, "name": "南昌一日精华游 副本", "total_minutes": 265 } }
+  "data": { "route_id": 2, "name": "南昌一日精华游 副本", "travel_mode": "driving", "total_minutes": 265 } }
 ```
 
 ### 7. DELETE /api/routes/{route_id} —— 删除路线
@@ -239,7 +250,9 @@ GET /api/pois?type=spot,leisure&district=东湖区,西湖区&page=1&page_size=20
 
 ---
 
-## 四、地图代理接口
+## 四、地图代理接口（规划中，当前未实现）
+
+> 现状：以下两个接口尚未开发。当前 `total_minutes` 由后端 `services/algorithm.py` 用 Haversine 直线距离 + 交通方式速度系数兜底估算，不调用高德 Web 服务；真实通勤时长接入后再启用本节接口。
 
 ### 1. GET /api/map/duration —— 通勤时长（代理高德路径规划）
 
@@ -269,7 +282,9 @@ GET /api/pois?type=spot,leisure&district=东湖区,西湖区&page=1&page_size=20
 
 ---
 
-## 五、标签接口（分组标签）
+## 五、标签接口（服务端规划中；前端本地标签已实现）
+
+> 现状：FR-22 的 UI 与本地持久化已在 `trip.js` 实现（详情增删、侧栏筛选、批量移除），标签存在 `hongchen_state_v1.tags`；`Tag`、`POITag` 两张表已随模型建好，以下服务端接口尚未开发，用于后续登录与多端同步。
 
 | 方法路径 | 说明 |
 |----------|------|
@@ -290,14 +305,15 @@ GET /api/pois?type=spot,leisure&district=东湖区,西湖区&page=1&page_size=20
 | FR-23/24 生成 | POST /api/routes |
 | FR-26 命名/删除 | PATCH、DELETE /api/routes/{id} |
 | FR-28 微调 | PUT /api/routes/{id}/items |
-| FR-29 时长 | GET /api/map/duration + total_minutes |
-| FR-30 复制/导出 | POST /api/routes/{id}/copy（文本导出在前端完成） |
+| FR-29 时长 | 当前：`POST /api/routes`、`PUT /api/routes/{id}/items` 的 `travel_mode` + `total_minutes`；规划：`GET /api/map/duration` |
+| FR-22 分组标签 | 当前：前端本地持久化；规划：`GET/POST /api/tags`、`POST /api/pois/{id}/tags`、`DELETE /api/tags/{id}` |
+| FR-30 复制/导出 | `POST /api/routes/{id}/copy`（文本导出在前端完成） |
 
 ---
 
 ## 七、前端调用说明
 
-- 前端通过统一封装的 request 模块调用，自动处理基础路径、分页和错误提示；
+- 前端通过 `src/api/http.js` 统一封装 fetch：相对路径直接请求，由 Vite 代理转发到 FastAPI；错误读取响应里的 `detail` 作为提示文本；分页参数由各业务模块自行拼接，没有统一的分页封装；
 - 开发期跨域由 Vite 代理转发到 FastAPI；
-- 纯文本导出（复制行程）不经过后端，由前端用路线详情数据拼装后写入剪贴板；
-- 本地筛选记忆、临时清单走 localStorage，不占用接口。
+- 纯文本导出（复制行程）设计上不经过后端，由前端用路线详情拼装后写入剪贴板，已实现（FR-30 完成）；
+- 本地筛选记忆走 localStorage，不占用接口，已持久化类型 / 行政区 / 只看收藏 / 隐藏已打卡（FR-10 完成）。

@@ -1,0 +1,12 @@
+{
+  "executed_at": "2026-12-07 21:18:00",
+  "environment": "Windows 11 家庭版 10.0.26300；Chromium（豆包内置浏览器）；前端 Vite 5173；后端 FastAPI 8000；真实高德底图",
+  "method": "连续刷新 3 次，读取 Navigation Timing 与 Paint Timing；取中位数",
+  "runs": [
+    {"fcp_ms": 156, "load_ms": 381.6},
+    {"fcp_ms": 116, "load_ms": 351.6},
+    {"fcp_ms": 108, "load_ms": 444.9}
+  ],
+  "median": {"fcp_ms": 116, "load_ms": 381.6},
+  "note": "FCP 作为首屏可见参考，loadEventEnd 作为加载完成参考；地图瓦片下载不计入，符合 SRS 5.1 的不计入项说明。"
+}
