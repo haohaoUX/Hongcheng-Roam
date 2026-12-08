@@ -1,7 +1,7 @@
 <template>
   <div class="toast-host">
     <transition-group name="toast">
-      <div v-for="t in state.toasts" :key="t.id" class="toast glass">
+      <div v-for="t in state.toasts" :key="t.id" class="toast">
         {{ t.message }}
       </div>
     </transition-group>
@@ -31,6 +31,10 @@ import { state } from "../stores/trip"
   font-size: 13.5px;
   font-weight: 500;
   max-width: 80vw;
+  color: var(--text);
+  background: var(--glass-bg-strong);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--shadow-m);
 }
 .toast-enter-active,
 .toast-leave-active {
@@ -40,5 +44,14 @@ import { state } from "../stores/trip"
 .toast-leave-to {
   opacity: 0;
   transform: translateY(-12px);
+}
+@media (max-width: 640px) {
+  .toast-host {
+    top: 112px;
+  }
+  .toast {
+    font-size: 13px;
+    padding: 10px 16px;
+  }
 }
 </style>

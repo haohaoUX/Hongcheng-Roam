@@ -50,10 +50,39 @@
                 v-for="(poi, i) in selectedPois"
                 :key="poi.poi_id"
                 class="plan-item"
+                :class="{ dragging: planDragFrom === i }"
+                @dragover.prevent="planDragOver = i"
+                @dragleave="planDragOver = -1"
+                @drop.prevent="onPlanDrop(i)"
               >
+                <span
+                  class="plan-drag"
+                  title="拖拽调整顺序"
+                  draggable="true"
+                  @dragstart="onPlanDragStart(i, $event)"
+                  @dragend="clearPlanDrag"
+                >
+                  <svg viewBox="0 0 24 24">
+                    <circle cx="8" cy="7" r="1.4" />
+                    <circle cx="16" cy="7" r="1.4" />
+                    <circle cx="8" cy="12" r="1.4" />
+                    <circle cx="16" cy="12" r="1.4" />
+                    <circle cx="8" cy="17" r="1.4" />
+                    <circle cx="16" cy="17" r="1.4" />
+                  </svg>
+                </span>
                 <span class="dot" :class="poi.type" />
                 <span class="idx">{{ i + 1 }}</span>
-                <span class="nm">{{ poi.name }}</span>
+                <div class="plan-meta">
+                  <span class="nm">{{ poi.name }}</span>
+                  <input
+                    class="plan-note"
+                    :value="state.notes[poi.poi_id] || ''"
+                    maxlength="50"
+                    placeholder="备注（50 字内）"
+                    @input="onNote(poi.poi_id, $event.target.value)"
+                  />
+                </div>
                 <button
                   class="del"
                   @click="removeSelected(poi.poi_id)"
@@ -81,7 +110,7 @@
             <article
               v-for="(r, ri) in routes"
               :key="r.route_id"
-              class="route-card glass"
+              class="route-card"
               :class="{ open: openId === r.route_id }"
             >
               <div class="rc-head" @click="toggleOpen(r.route_id)">
@@ -95,16 +124,28 @@
                   />
                   <div class="rc-count">
                     {{ r.poi_count }} 个点位 ·
-                    {{ r.gen_mode === "smart" ? "顺路最优" : "清单顺序" }}
+                    {{ r.gen_mode === "smart" ? "顺路最优" : "清单顺序" }} ·
+                    {{ travelLabel(r.travel_mode) }}
                   </div>
                 </div>
                 <button
                   class="rc-icon"
+                  title="复制路线副本"
                   @click.stop="onCopy(r.route_id)"
                 >
                   <svg viewBox="0 0 24 24">
                     <rect x="8" y="8" width="13" height="13" rx="3" />
                     <path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2" />
+                  </svg>
+                </button>
+                <button
+                  class="rc-icon"
+                  title="导出为纯文本"
+                  @click.stop="onExport(r)"
+                >
+                  <svg viewBox="0 0 24 24">
+                    <path d="M8 3h6l5 5v13H8z" />
+                    <path d="M14 3v5h5M11 12h6M11 16h4" />
                   </svg>
                 </button>
                 <button
@@ -125,9 +166,23 @@
               <div v-if="openId === r.route_id" class="rc-body">
                 <div class="rc-summary">
                   <span class="chip">预估 {{ fmt(r.total_minutes) }}</span>
-                  <span class="chip">
-                    {{ travelMode === "driving" ? "驾车" : "步行" }}估算
-                  </span>
+                  <span class="chip">{{ travelLabel(r.travel_mode) }}估算</span>
+                </div>
+
+                <div class="rc-mode">
+                  <button
+                    :class="{ on: (r.travel_mode || 'driving') === 'driving' }"
+                    @click.stop="recalcRoute(r, 'driving')"
+                  >
+                    驾车
+                  </button>
+                  <button
+                    :class="{ on: (r.travel_mode || 'driving') === 'walking' }"
+                    @click.stop="recalcRoute(r, 'walking')"
+                  >
+                    步行
+                  </button>
+                  <span class="rc-mode-hint">切换后按当前顺序重算</span>
                 </div>
 
                 <div class="mini-map">
@@ -169,6 +224,17 @@
                     v-for="(it, i) in detailMap[r.route_id]?.items || []"
                     :key="it.seq"
                     class="it-item"
+                    :class="{
+                      dragging:
+                        dragState &&
+                        dragState.routeId === r.route_id &&
+                        dragState.index === i,
+                    }"
+                    draggable="true"
+                    @dragstart="onDragStart(r, i, $event)"
+                    @dragover.prevent
+                    @drop.prevent="onDrop(r, i)"
+                    @dragend="clearDrag"
                   >
                     <span
                       class="seq"
@@ -181,6 +247,32 @@
                       <div class="it-sub">
                         停留约 {{ it.stay_minutes || "—" }} 分钟
                       </div>
+                      <div v-if="it.user_note" class="it-note">
+                        备注：{{ it.user_note }}
+                      </div>
+                    </div>
+                    <div class="it-ops">
+                      <button
+                        class="move"
+                        title="上移"
+                        :disabled="i === 0"
+                        draggable="false"
+                        @click.stop="moveItem(r, i, -1)"
+                      >
+                        ↑
+                      </button>
+                      <button
+                        class="move"
+                        title="下移"
+                        :disabled="
+                          i ===
+                          (detailMap[r.route_id]?.items || []).length - 1
+                        "
+                        draggable="false"
+                        @click.stop="moveItem(r, i, 1)"
+                      >
+                        ↓
+                      </button>
                     </div>
                   </div>
                 </div>
@@ -203,9 +295,10 @@ import {
   fetchRoute,
   fetchRoutes,
   renameRoute,
+  updateRouteItems,
 } from "../api/route"
-import { removeSelected, showToast, state } from "../stores/trip"
-import { MOCK_LAYOUT } from "../utils/mockLayout"
+import { removeSelected, moveSelected, setNote, showToast, state } from "../stores/trip"
+import { project } from "../utils/projection"
 
 const pois = ref([])
 const routes = ref([])
@@ -213,6 +306,9 @@ const detailMap = ref({})
 const genMode = ref("smart")
 const travelMode = ref("driving")
 const openId = ref(null)
+const dragState = ref(null)
+const planDragFrom = ref(-1)
+const planDragOver = ref(-1)
 
 onMounted(async () => {
   try {
@@ -241,6 +337,7 @@ async function generate() {
       gen_mode: genMode.value,
       travel_mode: travelMode.value,
       poi_ids: state.selectedIds,
+      notes: { ...state.notes },
     })
     showToast("路线生成成功，可在下方查看")
     const r = await fetchRoutes()
@@ -256,10 +353,15 @@ async function toggleOpen(routeId) {
     return
   }
   openId.value = routeId
+  await ensureDetail(routeId)
+}
+
+async function ensureDetail(routeId) {
   if (!detailMap.value[routeId]) {
     const res = await fetchRoute(routeId)
     detailMap.value[routeId] = res.data
   }
+  return detailMap.value[routeId]
 }
 
 async function onRename(r, e) {
@@ -289,6 +391,148 @@ async function onDelete(routeId) {
   routes.value = r.data
 }
 
+function onDragStart(r, index, event) {
+  dragState.value = { routeId: r.route_id, index }
+  event.dataTransfer?.setData("text/plain", String(index))
+  if (event.dataTransfer) event.dataTransfer.effectAllowed = "move"
+}
+
+function clearDrag() {
+  dragState.value = null
+}
+
+function onDrop(r, toIndex) {
+  const from = dragState.value
+  dragState.value = null
+  if (!from || from.routeId !== r.route_id || from.index === toIndex) return
+  const detail = detailMap.value[r.route_id]
+  if (!detail) return
+  const items = [...detail.items]
+  const [moved] = items.splice(from.index, 1)
+  items.splice(toIndex, 0, moved)
+  detail.items = items
+  saveOrder(r)
+}
+
+function moveItem(r, index, delta) {
+  const detail = detailMap.value[r.route_id]
+  const to = index + delta
+  if (!detail || to < 0 || to >= detail.items.length) return
+  const items = [...detail.items]
+  const [moved] = items.splice(index, 1)
+  items.splice(to, 0, moved)
+  detail.items = items
+  saveOrder(r)
+}
+
+async function saveOrder(r, mode = null) {
+  const detail = detailMap.value[r.route_id]
+  if (!detail) return
+  const nextMode = mode || detail.travel_mode || r.travel_mode || travelMode.value
+  try {
+    const res = await updateRouteItems(
+      r.route_id,
+      detail.items.map((it) => ({
+        poi_id: it.poi_id,
+        user_note: it.user_note || null,
+      })),
+      nextMode
+    )
+    detailMap.value[r.route_id] = res.data
+    const list = await fetchRoutes()
+    routes.value = list.data
+    showToast(
+      mode
+        ? `已切换为${travelLabel(nextMode)}，总时长已重算`
+        : "顺序已更新，总时长已重算"
+    )
+  } catch (e) {
+    showToast(e.message)
+    try {
+      const res = await fetchRoute(r.route_id)
+      detailMap.value[r.route_id] = res.data
+    } catch {
+      /* 保持现有展示 */
+    }
+  }
+}
+
+async function recalcRoute(r, mode) {
+  if ((r.travel_mode || "driving") === mode && detailMap.value[r.route_id])
+    return
+  await ensureDetail(r.route_id)
+  await saveOrder(r, mode)
+}
+
+function travelLabel(mode) {
+  return mode === "walking" ? "步行" : "驾车"
+}
+
+function onNote(id, value) {
+  setNote(id, value)
+}
+
+function onPlanDragStart(index, event) {
+  planDragFrom.value = index
+  planDragOver.value = index
+  event.dataTransfer?.setData("text/plain", String(index))
+  if (event.dataTransfer) event.dataTransfer.effectAllowed = "move"
+}
+
+function clearPlanDrag() {
+  planDragFrom.value = -1
+  planDragOver.value = -1
+}
+
+function onPlanDrop(index) {
+  const from = planDragFrom.value
+  const wasDragging = from >= 0
+  clearPlanDrag()
+  if (!wasDragging || from === index) return
+  if (moveSelected(from, index)) showToast("待选清单顺序已更新")
+}
+
+function routeText(detail) {
+  const lines = [`【${detail.name}】`]
+  detail.items.forEach((it, i) => {
+    const stay = it.stay_minutes ? `，停留约 ${it.stay_minutes} 分钟` : ""
+    const note = it.user_note ? `，备注：${it.user_note}` : ""
+    lines.push(`${i + 1}. ${it.name}${stay}${note}`)
+  })
+  lines.push(`总时长：${fmt(detail.total_minutes)}`)
+  return lines.join("\n")
+}
+
+async function copyText(text) {
+  if (navigator.clipboard?.writeText) {
+    try {
+      await navigator.clipboard.writeText(text)
+      return
+    } catch {
+      /* 权限不足时走下面的兜底 */
+    }
+  }
+  const area = document.createElement("textarea")
+  area.value = text
+  area.style.position = "fixed"
+  area.style.opacity = "0"
+  document.body.appendChild(area)
+  area.select()
+  const ok = document.execCommand("copy")
+  document.body.removeChild(area)
+  if (!ok) throw new Error("复制失败，请检查浏览器权限")
+}
+
+async function onExport(r) {
+  try {
+    const detail = await ensureDetail(r.route_id)
+    await copyText(routeText(detail))
+    showToast("行程文本已复制到剪贴板")
+  } catch (e) {
+    showToast(e.message || "复制失败，请检查浏览器权限")
+  }
+}
+
 function fmt(minutes) {
   if (minutes == null) return "—"
   const h = Math.floor(minutes / 60)
@@ -297,9 +541,13 @@ function fmt(minutes) {
 }
 
 function xy(poiId) {
-  return (
-    MOCK_LAYOUT[poiId] || { x: 50, y: 50 }
-  )
+  const p = pois.value.find((x) => x.poi_id === poiId)
+  if (!p) return { x: 50, y: 50 }
+  const projected = project(Number(p.longitude), Number(p.latitude))
+  return {
+    x: Math.min(96, Math.max(4, projected.x)),
+    y: Math.min(96, Math.max(4, projected.y)),
+  }
 }
 function colorOf(poiId) {
   const p = pois.value.find((x) => x.poi_id === poiId)
@@ -400,17 +648,36 @@ function linePoints(r) {
 }
 .plan-item {
   display: flex;
-  align-items: center;
-  gap: 8px;
+  align-items: flex-start;
+  gap: 7px;
   font-size: 13px;
   background: var(--glass-inner);
   border-radius: var(--r-m);
-  padding: 8px 10px;
+  padding: 8px 8px 8px 5px;
+}
+.plan-item.dragging {
+  opacity: 0.55;
+}
+.plan-drag {
+  width: 17px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  flex: none;
+  cursor: grab;
+  touch-action: none;
+}
+.plan-drag svg {
+  width: 14px;
+  height: 18px;
+  fill: var(--text-3);
 }
 .plan-item .dot {
   width: 9px;
   height: 9px;
   border-radius: 50%;
+  flex: none;
+  margin-top: 6px;
 }
 .dot.spot { background: var(--c-spot); }
 .dot.food { background: var(--c-food); }
@@ -419,8 +686,34 @@ function linePoints(r) {
 .idx {
   color: var(--text-3);
   font-size: 11px;
+  margin-top: 4px;
+}
+.plan-meta {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
 }
 .nm { flex: 1; }
+.plan-note {
+  width: 100%;
+  height: 24px;
+  padding: 0 7px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  outline: none;
+  background: transparent;
+  color: var(--text);
+  font-size: 11px;
+}
+.plan-note:focus {
+  border-color: var(--accent);
+  background: var(--glass-bg-strong);
+}
+.plan-note::placeholder {
+  color: var(--text-3);
+}
 .del {
   width: 22px;
   height: 22px;
@@ -462,6 +755,9 @@ function linePoints(r) {
 .route-card {
   border-radius: var(--r-l);
   overflow: hidden;
+  background: var(--glass-bg-strong);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--shadow-s);
 }
 .rc-head {
   padding: 15px 16px;
@@ -540,6 +836,27 @@ function linePoints(r) {
   padding: 5px 11px;
   border-radius: 11px;
 }
+.rc-mode {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin: -4px 0 12px;
+}
+.rc-mode button {
+  font-size: 11px;
+  color: var(--text-2);
+  padding: 4px 9px;
+  border-radius: 9px;
+  background: var(--glass-inner);
+}
+.rc-mode button.on {
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+.rc-mode-hint {
+  font-size: 10.5px;
+  color: var(--text-3);
+}
 .mini-map {
   height: 180px;
   border-radius: var(--r-m);
@@ -581,6 +898,92 @@ function linePoints(r) {
   color: #fff;
   flex: none;
 }
+.it-meta {
+  flex: 1;
+  min-width: 0;
+}
 .it-nm { font-size: 13.5px; font-weight: 500; }
 .it-sub { font-size: 11.5px; color: var(--text-2); margin-top: 2px; }
+.it-note {
+  font-size: 11px;
+  color: var(--text-2);
+  margin-top: 3px;
+  padding-left: 7px;
+  border-left: 2px solid var(--accent-soft);
+  line-height: 1.5;
+}
+.it-item[draggable="true"] {
+  cursor: grab;
+}
+.it-item.dragging {
+  opacity: 0.55;
+}
+.it-ops {
+  display: flex;
+  gap: 4px;
+  flex: none;
+}
+.move {
+  width: 26px;
+  height: 26px;
+  border-radius: 7px;
+  background: var(--glass-inner);
+  color: var(--text-2);
+  font-size: 13px;
+  transition: background 0.18s var(--ease);
+}
+.move:hover:not(:disabled) {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.move:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+@media (max-width: 900px) {
+  .plan-wrap {
+    padding: 70px 16px 100px;
+  }
+  .plan-grid {
+    grid-template-columns: 1fr;
+    gap: 16px;
+  }
+  .plan-list {
+    max-height: none;
+  }
+}
+@media (max-width: 640px) {
+  .plan-wrap {
+    padding: 64px 12px 96px;
+  }
+  .plan-title {
+    font-size: 22px;
+  }
+  .plan-grid {
+    margin-top: 14px;
+    gap: 14px;
+  }
+  .plan-card {
+    padding: 14px;
+  }
+  .rc-head {
+    padding: 13px 12px;
+    gap: 8px;
+  }
+  .rc-name {
+    width: 100%;
+    font-size: 14px;
+  }
+  .rc-body {
+    padding: 0 12px 12px;
+  }
+  .rc-summary .chip {
+    font-size: 11.5px;
+    padding: 4px 9px;
+  }
+  .mini-map {
+    height: 150px;
+  }
+}
 </style>

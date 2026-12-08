@@ -7,9 +7,10 @@
     <input
       v-model="text"
       type="text"
+      maxlength="40"
       placeholder="搜索南昌点位，如：滕王阁"
       @input="onInput"
-      @keyup.enter="$emit('search', text.trim())"
+      @keyup.enter="emit('submit', text.trim())"
     />
   </div>
 </template>
@@ -18,7 +19,7 @@
 import { ref } from "vue"
 
 const text = ref("")
-const emit = defineEmits(["search", "clear"])
+const emit = defineEmits(["search", "submit", "clear"])
 
 let timer
 function onInput() {
@@ -36,7 +37,7 @@ function onInput() {
   top: 16px;
   left: 50%;
   transform: translateX(-50%);
-  width: min(420px, calc(100% - 200px));
+  width: min(420px, calc(100% - 520px));
   height: 42px;
   border-radius: 21px;
   display: flex;
@@ -69,5 +70,23 @@ input::placeholder {
 .search-bar:focus-within {
   border-color: var(--accent);
   box-shadow: 0 0 0 4px var(--accent-soft), var(--shadow-m);
+}
+
+@media (max-width: 900px) {
+  .search-bar {
+    left: 238px;
+    right: 80px;
+    width: auto;
+    transform: none;
+  }
+}
+@media (max-width: 640px) {
+  .search-bar {
+    left: 70px;
+    right: 16px;
+    height: 40px;
+    border-radius: 20px;
+    padding: 0 12px;
+  }
 }
 </style>

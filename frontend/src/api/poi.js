@@ -9,5 +9,8 @@ export function fetchPois(params = {}) {
 
 export const fetchPoi = (id) => get(`/api/pois/${id}`)
 
-export const fetchNearby = (id, radius = 500) =>
-  get(`/api/pois/${id}/nearby?radius=${radius}`)
+export const fetchNearby = (id, radius = 1000, type = "") => {
+  const params = new URLSearchParams({ radius: String(radius) })
+  if (type) params.set("type", type)
+  return get(`/api/pois/${id}/nearby?${params.toString()}`)
+}

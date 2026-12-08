@@ -36,6 +36,41 @@
           {{ t.label }}
         </button>
       </div>
+
+      <p class="group-title">辅助筛选</p>
+      <div class="group">
+        <button
+          class="chk"
+          :class="{ on: favoriteOnly }"
+          @click="$emit('toggle-favorite-only')"
+        >
+          <span class="box">
+            <svg viewBox="0 0 24 24">
+              <path d="m5 12 5 5L20 7" />
+            </svg>
+          </span>
+          只看收藏（{{ favoriteCount }}）
+        </button>
+        <button
+          class="chk"
+          :class="{ on: hideVisited }"
+          @click="$emit('toggle-hide-visited')"
+        >
+          <span class="box">
+            <svg viewBox="0 0 24 24">
+              <path d="m5 12 5 5L20 7" />
+            </svg>
+          </span>
+          隐藏已打卡
+        </button>
+      </div>
+      <button
+        v-if="favoriteOnly && favoriteCount"
+        class="fav-add"
+        @click="$emit('add-favorites')"
+      >
+        收藏点位全部加入待选清单
+      </button>
     </div>
   </transition>
 </template>
@@ -59,8 +94,17 @@ defineProps({
   open: Boolean,
   types: Array,
   districts: Array,
+  favoriteOnly: Boolean,
+  hideVisited: Boolean,
+  favoriteCount: Number,
 })
-defineEmits(["toggle-type", "toggle-district"])
+defineEmits([
+  "toggle-type",
+  "toggle-district",
+  "toggle-favorite-only",
+  "toggle-hide-visited",
+  "add-favorites",
+])
 </script>
 
 <style scoped>
@@ -126,6 +170,21 @@ defineEmits(["toggle-type", "toggle-district"])
 }
 .chk.on .box svg {
   opacity: 1;
+}
+.fav-add {
+  width: 100%;
+  height: 34px;
+  margin-top: 2px;
+  border-radius: 10px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-size: 12.5px;
+  font-weight: 600;
+  transition: background 0.2s var(--ease);
+}
+.fav-add:hover {
+  background: var(--accent);
+  color: #fff;
 }
 .pop-enter-active,
 .pop-leave-active {
