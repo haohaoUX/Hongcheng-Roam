@@ -16,7 +16,7 @@ router = APIRouter(prefix="/api/pois", tags=["点位"])
 def list_pois(
     type: Optional[str] = None,
     district: Optional[str] = None,
-    keyword: Optional[str] = None,
+    keyword: Optional[str] = Query(None, max_length=50),
     page: int = Query(1, ge=1),
     page_size: int = Query(20, ge=1, le=100),
     db: Session = Depends(get_db),

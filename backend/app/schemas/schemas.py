@@ -1,5 +1,5 @@
 """Pydantic 请求/响应模型。"""
-from typing import Generic, List, Optional, TypeVar
+from typing import Dict, Generic, List, Optional, TypeVar
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -54,6 +54,8 @@ class RouteCreate(BaseModel):
     travel_mode: str = Field(
         default="driving", pattern="^(driving|walking)$"
     )
+    # 生成前在待选清单里填写的备注：{poi_id: 备注}
+    notes: Dict[int, str] = Field(default_factory=dict)
 
 
 class RouteItemOut(BaseModel):
@@ -62,12 +64,15 @@ class RouteItemOut(BaseModel):
     name: str
     stay_minutes: Optional[int] = None
     user_note: Optional[str] = None
+    longitude: float
+    latitude: float
 
 
 class RouteOut(BaseModel):
     route_id: int
     name: str
     gen_mode: str
+    travel_mode: str
     total_minutes: Optional[int] = None
     items: List[RouteItemOut]
 
@@ -76,6 +81,7 @@ class RouteSummary(BaseModel):
     route_id: int
     name: str
     gen_mode: str
+    travel_mode: str
     poi_count: int
     total_minutes: Optional[int] = None
     created_at: Optional[str] = None

@@ -7,7 +7,7 @@ def haversine_km(a, b) -> float:
     """两点间球面距离（公里），a/b 为含 latitude/longitude 的对象。"""
     lat1, lng1 = float(a.latitude), float(a.longitude)
     lat2, lng2 = float(b.latitude), float(b.longitude)
-    radius = 6371.0
+    radius = 6371.0088
     phi1, phi2 = math.radians(lat1), math.radians(lat2)
     d_phi = math.radians(lat2 - lat1)
     d_lng = math.radians(lng2 - lng1)
@@ -19,12 +19,22 @@ def haversine_km(a, b) -> float:
 
 
 def nearest_neighbor(pois: List) -> List:
-    """顺路最优：最近邻启发式排序，起点取清单第一个。"""
+    """顺路最优：最近邻启发式排序，起点取清单第一个。
+
+    同距（差值不超过 1e-6 km）时按 poi_id 升序，保证结果可复现。
+    """
     remaining = list(pois)
     ordered = [remaining.pop(0)]
     while remaining:
         current = ordered[-1]
-        best = min(remaining, key=lambda p: haversine_km(current, p))
+        best = None
+        best_km = float("inf")
+        for poi in remaining:
+            km = haversine_km(current, poi)
+            if km < best_km - 1e-6 or (
+                abs(km - best_km) <= 1e-6 and poi.poi_id < best.poi_id
+            ):
+                best, best_km = poi, km
         ordered.append(best)
         remaining.remove(best)
     return ordered

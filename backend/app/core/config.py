@@ -14,5 +14,10 @@ class Settings(BaseSettings):
     AMAP_KEY: str = ""
     AMAP_SECRET: str = ""
 
+    # 允许跨域的前端来源，逗号分隔；默认只放本地开发地址
+    CORS_ORIGINS: str = (
+        "http://127.0.0.1:5173,http://localhost:5173"
+    )
+
 
 settings = Settings()
