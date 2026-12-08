@@ -50,6 +50,7 @@ class Route(Base):
     route_id = Column(PKType, primary_key=True, autoincrement=True)
     name = Column(String(100), nullable=False)
     gen_mode = Column(String(20), nullable=False)
+    travel_mode = Column(String(20), nullable=False, default="driving")
     total_minutes = Column(Integer)
     created_at = Column(DateTime, default=datetime.now)
     updated_at = Column(DateTime, default=datetime.now, onupdate=datetime.now)

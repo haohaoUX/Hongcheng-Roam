@@ -10,6 +10,7 @@ from app.schemas.schemas import (
     RouteItemOut,
     RouteItemsUpdate,
     RouteOut,
+    RouteRename,
     RouteSummary,
 )
 from app.services.algorithm import estimate_total_minutes, nearest_neighbor
@@ -22,6 +23,7 @@ def build_route_out(route: Route) -> RouteOut:
         route_id=route.route_id,
         name=route.name,
         gen_mode=route.gen_mode,
+        travel_mode=route.travel_mode or "driving",
         total_minutes=route.total_minutes,
         items=[
             RouteItemOut(
@@ -30,6 +32,8 @@ def build_route_out(route: Route) -> RouteOut:
                 name=item.poi.name,
                 stay_minutes=item.poi.stay_minutes,
                 user_note=item.user_note,
+                longitude=float(item.poi.longitude),
+                latitude=float(item.poi.latitude),
             )
             for item in route.items
         ],
@@ -65,14 +69,22 @@ def create_route(payload: RouteCreate, db: Session = Depends(get_db)):
     route = Route(
         name=payload.name or f"路线{route_count + 1}",
         gen_mode=payload.gen_mode,
+        travel_mode=payload.travel_mode,
         total_minutes=estimate_total_minutes(ordered, payload.travel_mode),
     )
     db.add(route)
     db.flush()
+    note_by_id = {
+        int(poi_id): (note or "").strip()[:50] or None
+        for poi_id, note in payload.notes.items()
+    }
     for seq, poi in enumerate(ordered, start=1):
         db.add(
             RouteItem(
-                route_id=route.route_id, poi_id=poi.poi_id, seq=seq
+                route_id=route.route_id,
+                poi_id=poi.poi_id,
+                seq=seq,
+                user_note=note_by_id.get(poi.poi_id),
             )
         )
     db.commit()
@@ -89,6 +101,7 @@ def list_routes(db: Session = Depends(get_db)):
                 route_id=r.route_id,
                 name=r.name,
                 gen_mode=r.gen_mode,
+                travel_mode=r.travel_mode or "driving",
                 poi_count=len(r.items),
                 total_minutes=r.total_minutes,
                 created_at=r.created_at.strftime("%Y-%m-%d %H:%M:%S"),
@@ -109,13 +122,13 @@ def route_detail(route_id: int, db: Session = Depends(get_db)):
 @router.patch("/{route_id}", response_model=ApiResponse[RouteSummary])
 def rename_route(
     route_id: int,
-    payload: dict,
+    payload: RouteRename,
     db: Session = Depends(get_db),
 ):
     route = db.get(Route, route_id)
     if not route:
         raise HTTPException(status_code=404, detail="路线不存在")
-    name = (payload.get("name") or "").strip()
+    name = payload.name.strip()
     if not name:
         raise HTTPException(status_code=400, detail="路线名称不能为空")
     route.name = name[:100]
@@ -125,6 +138,7 @@ def rename_route(
             route_id=route.route_id,
             name=route.name,
             gen_mode=route.gen_mode,
+            travel_mode=route.travel_mode or "driving",
             poi_count=len(route.items),
             total_minutes=route.total_minutes,
         )
@@ -151,7 +165,10 @@ def update_items(
     if len(pois) != len(set(poi_ids)):
         raise HTTPException(status_code=400, detail="存在无效点位")
 
-    note_by_id = {it.poi_id: it.user_note for it in payload.items}
+    note_by_id = {
+        it.poi_id: (it.user_note or "").strip()[:50] or None
+        for it in payload.items
+    }
     by_id = {p.poi_id: p for p in pois}
     ordered = [by_id[i] for i in poi_ids]
 
@@ -179,6 +196,7 @@ def update_items(
     route.total_minutes = estimate_total_minutes(
         ordered, payload.travel_mode
     )
+    route.travel_mode = payload.travel_mode
     db.commit()
     db.refresh(route)
     return ApiResponse(data=build_route_out(route))
@@ -194,6 +212,7 @@ def copy_route(route_id: int, db: Session = Depends(get_db)):
     copy = Route(
         name=f"{source.name} 副本",
         gen_mode=source.gen_mode,
+        travel_mode=source.travel_mode or "driving",
         total_minutes=source.total_minutes,
     )
     db.add(copy)
