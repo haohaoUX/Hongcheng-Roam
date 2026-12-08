@@ -1,0 +1,12 @@
+洪城漫游前端生产构建记录
+时间：2026-12-07 21:57
+命令：npm run build
+目录：frontend
+
+输出：
+vite v5.4.21 building for production...
+✓ 60 modules transformed.
+dist/index.html                   0.46 kB │ gzip:  0.36 kB
+dist/assets/index-DB4yOP-P.css   36.03 kB │ gzip:  6.99 kB
+dist/assets/index-BTtAQvKq.js   216.35 kB │ gzip: 77.13 kB
+✓ built in 1.25s

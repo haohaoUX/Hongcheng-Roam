@@ -1,0 +1,57 @@
+{
+  "executed_at": "2026-12-07 21:15:43",
+  "base_url": "http://127.0.0.1:8000",
+  "poi_count": 34,
+  "ids15": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15
+  ],
+  "results": [
+    {
+      "name": "GET /api/pois?page_size=100",
+      "runs": 100,
+      "median_ms": 4.65,
+      "p95_ms": 27.51,
+      "max_ms": 35.41
+    },
+    {
+      "name": "GET /api/pois?district=东湖区&type=spot&page_size=100",
+      "runs": 100,
+      "median_ms": 7.16,
+      "p95_ms": 24.32,
+      "max_ms": 29.74
+    },
+    {
+      "name": "GET /api/routes/4",
+      "runs": 100,
+      "median_ms": 13.27,
+      "p95_ms": 34.51,
+      "max_ms": 36.68
+    },
+    {
+      "name": "POST /api/routes（15 点位，含删除清理）",
+      "runs": 100,
+      "median_ms": 42.22,
+      "p95_ms": 76.38,
+      "max_ms": 100.74
+    }
+  ],
+  "errors": [],
+  "error_count": 0,
+  "thresholds": {
+    "NFR-PERF-05": "P95 ≤ 300 ms（3～15 个点位路线生成）"
+  }
+}
