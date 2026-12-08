@@ -47,6 +47,20 @@
       <path class="boundary" d="M-20 560 L1220 580" />
     </svg>
 
+    <svg
+      class="district-svg"
+      viewBox="0 0 100 100"
+      preserveAspectRatio="none"
+      aria-hidden="true"
+    >
+      <polygon
+        v-for="(zone, zi) in activeZones"
+        :key="zi"
+        :points="zone.points"
+        class="district-zone"
+      />
+    </svg>
+
     <div class="markers-layer">
       <button
         v-for="poi in pois"
@@ -59,6 +73,8 @@
             selected: selectedIds.includes(poi.poi_id),
             marked: markedIds.includes(poi.poi_id),
             favored: favoriteIds.includes(poi.poi_id),
+            visited: visitedIds.includes(poi.poi_id),
+            active: activeId === poi.poi_id,
           },
         ]"
         :style="{ left: layout(poi).x + '%', top: layout(poi).y + '%' }"
@@ -71,27 +87,57 @@
             <path :d="ICON_PATH[poi.type]" />
           </svg>
         </span>
-        <span v-if="hoverId === poi.poi_id" class="tip">{{ poi.name }}</span>
+        <span v-if="hoverId === poi.poi_id" class="tip">
+          <span class="tip-name">{{ poi.name }}</span>
+          <span class="tip-type">{{ TYPE_LABELS[poi.type] || "点位" }}</span>
+        </span>
       </button>
     </div>
   </div>
 </template>
 
 <script setup>
-import { ref } from "vue"
+import { computed, ref } from "vue"
 import { MOCK_LAYOUT } from "../utils/mockLayout"
 import { project } from "../utils/projection"
+import { DISTRICT_BOUNDARIES, DISTRICT_NAMES } from "../utils/districts"
 
-defineProps({
+const props = defineProps({
   pois: { type: Array, default: () => [] },
   visibleIds: { type: Array, default: () => [] },
   selectedIds: { type: Array, default: () => [] },
   markedIds: { type: Array, default: () => [] },
   favoriteIds: { type: Array, default: () => [] },
+  visitedIds: { type: Array, default: () => [] },
+  districts: { type: Array, default: () => [] },
+  activeId: { type: Number, default: null },
 })
 defineEmits(["select"])
 
 const hoverId = ref(null)
+
+const TYPE_LABELS = {
+  spot: "景点",
+  food: "正餐美食",
+  leisure: "休闲市集小店",
+  facility: "配套服务",
+}
+
+// 使用本地 GeoJSON 的真实区界，投影到模拟底图坐标系。
+const activeZones = computed(() => {
+  if (props.districts.length === DISTRICT_NAMES.length) return []
+  return props.districts.flatMap((name) =>
+    (DISTRICT_BOUNDARIES[name] || []).map((ring) => ({
+      name,
+      points: ring
+        .map(([lng, lat]) => {
+          const p = project(Number(lng), Number(lat))
+          return `${p.x},${p.y}`
+        })
+        .join(" "),
+    }))
+  )
+})
 
 const ICON_PATH = {
   spot: "M12 3.5 14.4 9l6 .7-4.5 4.1 1.2 5.9L12 16.9l-5.1 2.8 1.2-5.9L3.6 9.7l6-.7L12 3.5Z",
@@ -152,6 +198,19 @@ function layout(poi) {
   fill: none;
   stroke: var(--map-boundary);
   stroke-dasharray: 6 8;
+}
+.district-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.district-zone {
+  fill: rgba(10, 132, 255, 0.1);
+  stroke: var(--accent);
+  stroke-width: 2.5;
+  stroke-dasharray: 5 4;
 }
 .markers-layer {
   position: absolute;
@@ -214,6 +273,11 @@ function layout(poi) {
 .marker.selected .pin {
   transform: scale(1.18);
 }
+.marker.active .pin {
+  outline: 3px solid rgba(255, 255, 255, 0.95);
+  outline-offset: 1px;
+  box-shadow: 0 0 0 5px rgba(10, 132, 255, 0.28), 0 2px 8px rgba(0, 0, 0, 0.3);
+}
 .marker.marked::after {
   content: "";
   position: absolute;
@@ -238,6 +302,9 @@ function layout(poi) {
   pointer-events: none;
   transform: translate(-50%, -50%) scale(0.5);
 }
+.marker.visited .pin {
+  opacity: 0.35;
+}
 .tip {
   position: absolute;
   bottom: calc(100% + 6px);
@@ -253,5 +320,16 @@ function layout(poi) {
   border-radius: 8px;
   box-shadow: var(--shadow-s);
   border: 1px solid var(--glass-border);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+}
+.tip-name {
+  line-height: 1.25;
+}
+.tip-type {
+  font-size: 10px;
+  color: var(--text-2);
 }
 </style>

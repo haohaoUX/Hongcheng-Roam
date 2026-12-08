@@ -78,4 +78,30 @@ const isPlan = computed(() => route.path === "/plan")
 .nav-item.active {
   color: var(--accent);
 }
+
+@media (max-width: 640px) {
+  .bottom-nav {
+    bottom: 10px;
+    padding: 6px;
+    border-radius: 26px;
+  }
+  .nav-pill {
+    top: 6px;
+    bottom: 6px;
+    left: 6px;
+    width: calc(50% - 6px);
+    border-radius: 20px;
+  }
+  .nav-item {
+    width: 104px;
+    height: 42px;
+    font-size: 13px;
+    gap: 5px;
+    border-radius: 21px;
+  }
+  .nav-item svg {
+    width: 16px;
+    height: 16px;
+  }
+}
 </style>
