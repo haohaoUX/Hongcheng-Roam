@@ -3,7 +3,7 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy import inspect, text
 
-from app.api import poi, route
+from app.api import poi, route, transit
 from app.core.config import settings
 from app.core.database import Base, engine
 
@@ -43,6 +43,7 @@ app.add_middleware(
 
 app.include_router(poi.router)
 app.include_router(route.router)
+app.include_router(transit.router)
 
 
 @app.get("/", tags=["系统"])

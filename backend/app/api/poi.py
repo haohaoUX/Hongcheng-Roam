@@ -18,7 +18,7 @@ def list_pois(
     district: Optional[str] = None,
     keyword: Optional[str] = Query(None, max_length=50),
     page: int = Query(1, ge=1),
-    page_size: int = Query(20, ge=1, le=100),
+    page_size: int = Query(20, ge=1, le=200),
     db: Session = Depends(get_db),
 ):
     query = db.query(POI).filter(POI.status == 1)

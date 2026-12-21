@@ -9,27 +9,36 @@ from app.schemas.schemas import (
     RouteCreate,
     RouteItemOut,
     RouteItemsUpdate,
+    RouteLegOut,
     RouteOut,
     RouteRename,
     RouteSummary,
 )
-from app.services.algorithm import estimate_total_minutes, nearest_neighbor
+from app.services.algorithm import (
+    estimate_route_legs,
+    estimate_total_minutes,
+    nearest_neighbor,
+)
 
 router = APIRouter(prefix="/api/routes", tags=["路线"])
 
 
 def build_route_out(route: Route) -> RouteOut:
+    ordered_pois = [item.poi for item in route.items]
+    travel_mode = route.travel_mode or "driving"
+    legs = estimate_route_legs(ordered_pois, travel_mode)
     return RouteOut(
         route_id=route.route_id,
         name=route.name,
         gen_mode=route.gen_mode,
-        travel_mode=route.travel_mode or "driving",
+        travel_mode=travel_mode,
         total_minutes=route.total_minutes,
         items=[
             RouteItemOut(
                 seq=item.seq,
                 poi_id=item.poi_id,
                 name=item.poi.name,
+                poi_type=item.poi.type,
                 stay_minutes=item.poi.stay_minutes,
                 user_note=item.user_note,
                 longitude=float(item.poi.longitude),
@@ -37,6 +46,7 @@ def build_route_out(route: Route) -> RouteOut:
             )
             for item in route.items
         ],
+        legs=[RouteLegOut(**leg) for leg in legs],
     )
 
 
