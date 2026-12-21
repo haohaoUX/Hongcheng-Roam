@@ -1,5 +1,6 @@
 /* 轻量全局状态：待选清单、我的标记、收藏、备注、分组标签、主题、提示 */
 import { reactive, watch } from "vue"
+import { DISTRICT_NAMES, POI_TYPE_VALUES } from "../utils/filterOptions"
 
 const LS_KEY = "hongchen_state_v1"
 
@@ -11,6 +12,16 @@ function load() {
   }
 }
 const saved = load()
+const savedFilters = saved.filters || {}
+const filtersV2 = savedFilters.version === 2
+
+function initialFilterList(value, allValues) {
+  if (!Array.isArray(value)) return [...allValues]
+  const valid = allValues.filter((v) => value.includes(v))
+  // 旧版本空数组表示“未筛选、显示全部”，升级时按全选处理；v2 的空数组表示“全不选”
+  if (filtersV2) return valid
+  return valid.length ? valid : [...allValues]
+}
 
 export const state = reactive({
   selectedIds: saved.selectedIds || [],
@@ -21,10 +32,11 @@ export const state = reactive({
   tags: saved.tags || {},
   theme: saved.theme || "light",
   filters: {
-    types: saved.filters?.types || [],
-    districts: saved.filters?.districts || [],
-    favoriteOnly: saved.filters?.favoriteOnly || false,
-    hideVisited: saved.filters?.hideVisited || false,
+    types: initialFilterList(savedFilters.types, POI_TYPE_VALUES),
+    districts: initialFilterList(savedFilters.districts, DISTRICT_NAMES),
+    favoriteOnly: savedFilters.favoriteOnly || false,
+    hideVisited: savedFilters.hideVisited || false,
+    version: 2,
   },
   toasts: [],
 })

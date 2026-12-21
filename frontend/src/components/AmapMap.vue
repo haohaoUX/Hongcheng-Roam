@@ -5,6 +5,8 @@
 <script setup>
 import { onBeforeUnmount, onMounted, ref, watch } from "vue"
 import { DISTRICT_BOUNDARIES, DISTRICT_NAMES } from "../utils/districts"
+import { loadAMap } from "../utils/amap"
+import { fetchTransit } from "../api/transit"
 import { state } from "../stores/trip"
 
 const props = defineProps({
@@ -16,11 +18,10 @@ const props = defineProps({
   visitedIds: { type: Array, default: () => [] },
   districts: { type: Array, default: () => [] },
   activeId: { type: Number, default: null },
+  showMetro: { type: Boolean, default: true },
 })
 const emit = defineEmits(["select", "fallback"])
 
-const AMAP_KEY = import.meta.env.VITE_AMAP_KEY
-const AMAP_SECURITY = import.meta.env.VITE_AMAP_SECURITY
 const CENTER = [115.8921, 28.6779]
 const START_ZOOM = 12
 const COLOR = {
@@ -44,25 +45,24 @@ const TYPE_LABELS = {
 
 const el = ref(null)
 let map = null
-let scriptTag = null
 const markers = new Map()
 const districtOverlays = []
+const metroOverlays = []
+const pinOrder = new Map()
+const metroLines = ref([])
+const metroLoaded = ref(false)
+let entranceTimer = null
 
-function loadAMap() {
-  if (window.AMap) return Promise.resolve(window.AMap)
-  if (!AMAP_KEY) return Promise.reject(new Error("未配置 VITE_AMAP_KEY"))
-  if (AMAP_SECURITY) {
-    window._AMapSecurityConfig = { securityJsCode: AMAP_SECURITY }
-  }
-  return new Promise((resolve, reject) => {
-    const s = document.createElement("script")
-    s.src = `https://webapi.amap.com/maps?v=2.0&key=${encodeURIComponent(AMAP_KEY)}`
-    s.async = true
-    s.onload = () => (window.AMap ? resolve(window.AMap) : reject(new Error("高德 JS API 未就绪")))
-    s.onerror = () => reject(new Error("高德 JS API 加载失败，请检查网络或 Key 白名单"))
-    document.head.appendChild(s)
-    scriptTag = s
-  })
+function playEntrance() {
+  const node = el.value
+  if (!node) return
+  node.classList.remove("is-entering")
+  void node.offsetWidth
+  node.classList.add("is-entering")
+  clearTimeout(entranceTimer)
+  entranceTimer = setTimeout(() => {
+    node.classList.remove("is-entering")
+  }, 1800)
 }
 
 function escapeHtml(text) {
@@ -85,8 +85,9 @@ function pinHTML(poi, count = 1) {
     active ? "is-active" : "",
     count > 1 ? "is-cluster" : "",
   ].filter(Boolean).join(" ")
+  const order = pinOrder.get(poi.poi_id) ?? 0
   return (
-    `<div class="${cls}" style="--hc-pin:${color}">` +
+    `<div class="${cls}" style="--hc-pin:${color};--hc-i:${order}">` +
     `<span class="hc-map-pin__dot"><svg viewBox="0 0 24 24"><path d="${ICON[poi.type] || ICON.spot}"/></svg></span>` +
     (count > 1 ? `<span class="hc-map-pin__count">${count}</span>` : "") +
     `<span class="hc-map-pin__tip">` +
@@ -101,7 +102,9 @@ function rebuildMarkers() {
   if (!map) return
   markers.forEach((item) => item.marker.setMap(null))
   markers.clear()
-  props.pois.forEach((poi) => {
+  pinOrder.clear()
+  props.pois.forEach((poi, index) => {
+    pinOrder.set(poi.poi_id, index)
     const marker = new window.AMap.Marker({
       position: [Number(poi.longitude), Number(poi.latitude)],
       content: pinHTML(poi),
@@ -119,6 +122,7 @@ function rebuildMarkers() {
     markers.set(poi.poi_id, { marker, signature: "", clusterCount: 1 })
   })
   applyDeclutter()
+  if (props.pois.length) playEntrance()
 }
 
 function syncStyles(force = false) {
@@ -208,11 +212,6 @@ function applyTheme() {
 
 function resetView() {
   if (!map) return false
-  const list = Array.from(markers.values()).map((item) => item.marker)
-  if (list.length) {
-    map.setFitView(list, false, [80, 80, 80, 80])
-    return true
-  }
   map.setZoomAndCenter(START_ZOOM, CENTER)
   return true
 }
@@ -223,6 +222,18 @@ function focusPoi(poi) {
     16,
     [Number(poi.longitude), Number(poi.latitude)]
   )
+  return true
+}
+
+function fitVisible() {
+  if (!map) return false
+  const list = [...districtOverlays]
+  props.visibleIds.forEach((id) => {
+    const item = markers.get(id)
+    if (item) list.push(item.marker)
+  })
+  if (!list.length) return false
+  map.setFitView(list, false, [90, 90, 90, 90], 14)
   return true
 }
 
@@ -254,7 +265,110 @@ function renderDistrictOverlays() {
   })
 }
 
-defineExpose({ resetView, focusPoi })
+function clearMetroOverlays() {
+  metroOverlays.forEach((overlay) => overlay.setMap(null))
+  metroOverlays.splice(0)
+}
+
+function renderMetroOverlays() {
+  clearMetroOverlays()
+  if (!map || !props.showMetro || !metroLines.value.length) return
+  const dark = state.theme === "dark"
+  const caseColor = dark ? "#1c1c1e" : "#ffffff"
+  const stationColor = dark ? "#1c1c1e" : "#ffffff"
+  const drawnStations = new Set()
+  const labelStations = { "1": "艾溪湖西", "2": "前湖大道", "3": "京家山", "4": "鱼尾洲" }
+
+  metroLines.value.forEach((line) => {
+    const path = line.stations.map((s) => [
+      Number(s.longitude),
+      Number(s.latitude),
+    ])
+    if (path.length < 2) return
+
+    const casing = new window.AMap.Polyline({
+      path,
+      strokeColor: caseColor,
+      strokeOpacity: 0.92,
+      strokeWeight: 7,
+      lineJoin: "round",
+      lineCap: "round",
+      zIndex: 55,
+      bubble: true,
+    })
+    casing.setMap(map)
+    metroOverlays.push(casing)
+
+    const mainLine = new window.AMap.Polyline({
+      path,
+      strokeColor: line.color,
+      strokeOpacity: 0.92,
+      strokeWeight: 4,
+      lineJoin: "round",
+      lineCap: "round",
+      zIndex: 60,
+      bubble: true,
+    })
+    mainLine.setMap(map)
+    metroOverlays.push(mainLine)
+
+    line.stations.forEach((station) => {
+      if (drawnStations.has(station.name)) return
+      drawnStations.add(station.name)
+      const dot = new window.AMap.CircleMarker({
+        center: [Number(station.longitude), Number(station.latitude)],
+        radius: 2.8,
+        strokeColor: line.color,
+        strokeWeight: 2,
+        fillColor: stationColor,
+        fillOpacity: 1,
+        zIndex: 65,
+        bubble: true,
+      })
+      dot.setMap(map)
+      metroOverlays.push(dot)
+    })
+
+    const labelName = labelStations[line.id]
+    const labelStation = line.stations.find((s) => s.name === labelName)
+    if (labelStation) {
+      const label = new window.AMap.Text({
+        text: line.name,
+        position: [Number(labelStation.longitude), Number(labelStation.latitude)],
+        anchor: "center",
+        offset: new window.AMap.Pixel(0, -16),
+        zIndex: 70,
+        style: {
+          "background-color": line.color,
+          color: line.id === "2" ? "#1d1d1f" : "#ffffff",
+          border: "2px solid #ffffff",
+          "border-radius": "8px",
+          "font-size": "10px",
+          "font-weight": "700",
+          padding: "2px 6px",
+          "white-space": "nowrap",
+          "box-shadow": "0 1px 4px rgba(0,0,0,0.22)",
+        },
+      })
+      label.setMap(map)
+      metroOverlays.push(label)
+    }
+  })
+}
+
+async function loadMetro() {
+  if (metroLoaded.value) return
+  try {
+    const res = await fetchTransit()
+    metroLines.value = res.data?.lines || []
+    metroLoaded.value = true
+    if (props.showMetro) renderMetroOverlays()
+  } catch {
+    /* 地铁图层加载失败不影响主地图使用 */
+  }
+}
+
+defineExpose({ resetView, focusPoi, fitVisible })
 
 onMounted(async () => {
   try {
@@ -275,6 +389,7 @@ onMounted(async () => {
     map.on("moveend", applyDeclutter)
     rebuildMarkers()
     renderDistrictOverlays()
+    if (props.showMetro) loadMetro()
     window.addEventListener("resize", () => map && map.resize())
   } catch (err) {
     emit("fallback", err)
@@ -294,17 +409,35 @@ watch(
   { deep: true }
 )
 watch(() => props.districts, renderDistrictOverlays, { deep: true })
-watch(() => state.theme, applyTheme)
+watch(
+  () => props.showMetro,
+  (on) => {
+    if (on) {
+      if (metroLoaded.value) renderMetroOverlays()
+      else loadMetro()
+    } else {
+      clearMetroOverlays()
+    }
+  }
+)
+watch(
+  () => state.theme,
+  () => {
+    applyTheme()
+    if (props.showMetro) renderMetroOverlays()
+  }
+)
 
 onBeforeUnmount(() => {
+  clearTimeout(entranceTimer)
   clearDistrictOverlays()
+  clearMetroOverlays()
   markers.forEach((item) => item.marker.setMap(null))
   markers.clear()
   if (map) {
     map.destroy()
     map = null
   }
-  if (scriptTag) scriptTag.remove()
 })
 </script>
 
@@ -413,6 +546,23 @@ onBeforeUnmount(() => {
   border-radius: 50%;
   border: 2px solid var(--accent, #0a84ff);
   animation: hc-pin-pulse 1.6s ease-in-out infinite;
+}
+.amap-stage.is-entering .hc-map-pin {
+  animation: hc-pin-in 0.52s var(--spring) both;
+  animation-delay: calc(var(--hc-i, 0) * 16ms);
+}
+@keyframes hc-pin-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.2);
+  }
+  60% {
+    opacity: 1;
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
 }
 @keyframes hc-pin-pulse {
   0%,

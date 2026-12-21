@@ -1,11 +1,20 @@
 <template>
   <transition name="pop">
     <div v-if="open" class="filter-panel glass">
-      <p class="group-title">行政区</p>
+      <button
+        type="button"
+        class="group-head"
+        :aria-label="allDistricts ? '行政区全不选' : '行政区全选'"
+        @click="$emit('toggle-all-districts')"
+      >
+        <span class="group-title">行政区</span>
+        <span class="group-action">{{ allDistricts ? "全不选" : "全选" }}</span>
+      </button>
       <div class="group">
         <button
-          v-for="d in DISTRICTS"
+          v-for="d in DISTRICT_NAMES"
           :key="d"
+          type="button"
           class="chk"
           :class="{ on: districts.includes(d) }"
           @click="$emit('toggle-district', d)"
@@ -19,11 +28,20 @@
         </button>
       </div>
 
-      <p class="group-title">点位类型</p>
+      <button
+        type="button"
+        class="group-head"
+        :aria-label="allTypes ? '点位类型全不选' : '点位类型全选'"
+        @click="$emit('toggle-all-types')"
+      >
+        <span class="group-title">点位类型</span>
+        <span class="group-action">{{ allTypes ? "全不选" : "全选" }}</span>
+      </button>
       <div class="group">
         <button
-          v-for="t in TYPES"
+          v-for="t in POI_TYPES"
           :key="t.value"
+          type="button"
           class="chk"
           :class="{ on: types.includes(t.value) }"
           @click="$emit('toggle-type', t.value)"
@@ -37,9 +55,10 @@
         </button>
       </div>
 
-      <p class="group-title">辅助筛选</p>
+      <p class="group-title group-title--plain">辅助筛选</p>
       <div class="group">
         <button
+          type="button"
           class="chk"
           :class="{ on: favoriteOnly }"
           @click="$emit('toggle-favorite-only')"
@@ -52,6 +71,7 @@
           只看收藏（{{ favoriteCount }}）
         </button>
         <button
+          type="button"
           class="chk"
           :class="{ on: hideVisited }"
           @click="$emit('toggle-hide-visited')"
@@ -66,6 +86,7 @@
       </div>
       <button
         v-if="favoriteOnly && favoriteCount"
+        type="button"
         class="fav-add"
         @click="$emit('add-favorites')"
       >
@@ -76,21 +97,10 @@
 </template>
 
 <script setup>
-const TYPES = [
-  { value: "spot", label: "景点" },
-  { value: "food", label: "正餐美食" },
-  { value: "leisure", label: "休闲市集小店" },
-  { value: "facility", label: "配套服务" },
-]
-const DISTRICTS = [
-  "东湖区",
-  "西湖区",
-  "红谷滩区",
-  "青云谱区",
-  "青山湖区",
-  "新建区",
-]
-defineProps({
+import { computed } from "vue"
+import { DISTRICT_NAMES, POI_TYPES } from "../utils/filterOptions"
+
+const props = defineProps({
   open: Boolean,
   types: Array,
   districts: Array,
@@ -101,29 +111,96 @@ defineProps({
 defineEmits([
   "toggle-type",
   "toggle-district",
+  "toggle-all-types",
+  "toggle-all-districts",
   "toggle-favorite-only",
   "toggle-hide-visited",
   "add-favorites",
 ])
+
+const allDistricts = computed(
+  () =>
+    DISTRICT_NAMES.length > 0 &&
+    DISTRICT_NAMES.every((d) => props.districts.includes(d))
+)
+const allTypes = computed(
+  () =>
+    POI_TYPES.length > 0 &&
+    POI_TYPES.every((t) => props.types.includes(t.value))
+)
 </script>
 
 <style scoped>
 .filter-panel {
   border-radius: var(--r-l);
-  padding: 14px;
+  padding: 12px 10px 12px 12px;
+  flex: 0 1 auto;
+  /* 展开后最多占左侧面板高度的一半，剩余空间留给待选点位 */
+  max-height: calc(50% - 5px);
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(60, 60, 67, 0.35) transparent;
+  -webkit-overflow-scrolling: touch;
+}
+.filter-panel::-webkit-scrollbar {
+  width: 6px;
+}
+.filter-panel::-webkit-scrollbar-track {
+  background: transparent;
+}
+.filter-panel::-webkit-scrollbar-thumb {
+  background: rgba(60, 60, 67, 0.32);
+  border-radius: 999px;
+}
+.group-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  margin: 2px 0 6px;
+  padding: 0 2px;
+  text-align: left;
+  cursor: pointer;
+  border-radius: 8px;
+  transition: background 0.18s var(--ease);
+}
+.group-head:hover .group-action {
+  color: #fff;
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.group-head:active {
+  transform: scale(0.99);
 }
 .group-title {
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--text-3);
-  margin: 4px 2px 8px;
-  letter-spacing: 0.5px;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: 0.3px;
+  opacity: 1;
+}
+.group-title--plain {
+  display: block;
+  margin: 2px 2px 6px;
+}
+.group-action {
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--text);
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: var(--glass-inner);
+  border: 1px solid var(--line);
+  opacity: 1;
+  transition: all 0.18s var(--ease);
 }
 .group {
   display: flex;
   flex-wrap: wrap;
-  gap: 7px;
-  margin-bottom: 12px;
+  gap: 6px;
+  margin-bottom: 9px;
 }
 .group:last-child {
   margin-bottom: 2px;
@@ -131,19 +208,19 @@ defineEmits([
 .chk {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   font-size: 12.5px;
   color: var(--text-2);
-  padding: 6px 10px 6px 7px;
+  padding: 5px 8px 5px 6px;
   border-radius: 18px;
   background: var(--glass-inner);
   border: 1px solid transparent;
   transition: all 0.18s var(--ease);
-  min-height: 32px;
+  min-height: 30px;
 }
 .box {
-  width: 17px;
-  height: 17px;
+  width: 16px;
+  height: 16px;
   border-radius: 50%;
   border: 1.5px solid var(--text-3);
   display: grid;
