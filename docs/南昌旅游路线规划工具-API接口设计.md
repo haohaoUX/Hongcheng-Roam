@@ -36,16 +36,16 @@
 | 502 | 上游错误 | 高德地图服务调用失败 |
 
 ### 3. 分页约定
-请求参数：`page`（默认 1）、`page_size`（默认 20，最大 100）。
+请求参数：`page`（默认 1）、`page_size`（默认 20，最大 200）。
 分页响应 data 结构：
 ```json
-{ "total": 37, "page": 1, "page_size": 20, "items": [ ] }
+{ "total": 108, "page": 1, "page_size": 20, "items": [ ] }
 ```
 
 ### 4. 枚举值
 - 点位类型 type：`spot`（景点）、`food`（正餐美食）、`leisure`（休闲市集小店）、`facility`（配套服务）
 - 路线模式 gen_mode：`smart`（顺路最优）、`manual`（清单顺序）
-- 出行方式 travel_mode：`driving`（驾车，默认）、`walking`（步行）
+- 出行方式 travel_mode：`driving`（驾车，默认）、`walking`（步行）、`transit`（步行 + 地铁）
 
 ---
 
@@ -138,7 +138,7 @@ GET /api/pois?type=spot,leisure&district=东湖区,西湖区&page=1&page_size=20
 | name | string | 否 | 路线名，不传则默认「路线N」 |
 | gen_mode | string | 是 | `smart` / `manual` |
 | poi_ids | int[] | 是 | 待选点位 ID 序列，不能为空 |
-| travel_mode | string | 否 | `driving` / `walking`，默认驾车 |
+| travel_mode | string | 否 | `driving` / `walking` / `transit`，默认驾车 |
 | notes | object | 否 | 生成前备注映射：`{ "poi_id": "备注" }`，值建议不超过 50 字 |
 
 **请求示例**
@@ -205,7 +205,7 @@ GET /api/pois?type=spot,leisure&district=东湖区,西湖区&page=1&page_size=20
   }
 }
 ```
-详情含点位坐标，供前端独立小地图绘制。
+详情含点位坐标、点位类型 `poi_type` 与逐段通勤 `legs`，供前端真实地图路线卡绘制：`legs` 每项包含 `from_seq`、`to_seq`、`mode`（driving / walking / transit）、`minutes`、`distance_km`、`detail`（如「步行约 287 米 → 1号线（万寿宫→秋水广场，2站） → 步行约 668 米」）。
 
 ### 4. PATCH /api/routes/{route_id} —— 重命名
 
@@ -228,9 +228,9 @@ GET /api/pois?type=spot,leisure&district=东湖区,西湖区&page=1&page_size=20
   "travel_mode": "driving"
 }
 ```
-`travel_mode` 可选，`driving` / `walking`，默认 `driving`；后端按数组顺序重排 seq，用该出行方式重新计算 `total_minutes`，并把该值写回 `route.travel_mode`，返回完整路线详情。`items[].user_note` 为空表示清除该条备注。
+`travel_mode` 可选，`driving` / `walking` / `transit`，默认 `driving`；后端按数组顺序重排 seq，用该出行方式重新计算 `total_minutes` 与 `legs`，并把该值写回 `route.travel_mode`，返回完整路线详情。`items[].user_note` 为空表示清除该条备注。
 
-> 当前实现说明：前端已接入（行程条目拖拽 + 上下移按钮），调用 `updateRouteItems` 时带当前 `travel_mode`，成功后刷新小地图与总时长（FR-28、FR-29 已实现）。
+> 当前实现说明：前端已接入（行程条目拖拽 + 上下移按钮），调用 `updateRouteItems` 时带当前 `travel_mode`，成功后刷新路线地图、分段说明与总时长（FR-28、FR-29 已实现）。
 
 ### 6. POST /api/routes/{route_id}/copy —— 复制路线
 
@@ -250,9 +250,30 @@ GET /api/pois?type=spot,leisure&district=东湖区,西湖区&page=1&page_size=20
 
 ---
 
-## 四、地图代理接口（规划中，当前未实现）
+## 四、公交地铁接口（已实现）
 
-> 现状：以下两个接口尚未开发。当前 `total_minutes` 由后端 `services/algorithm.py` 用 Haversine 直线距离 + 交通方式速度系数兜底估算，不调用高德 Web 服务；真实通勤时长接入后再启用本节接口。
+### GET /api/transit —— 南昌地铁线路图层
+
+**响应示例**
+```json
+{
+  "code": 0, "message": "success",
+  "data": {
+    "lines": [
+      { "line_id": "1", "name": "1号线", "color": "#E60012",
+        "stations": [{ "name": "双港", "longitude": 115.85, "latitude": 28.74 }] }
+    ],
+    "station_count": 108
+  }
+}
+```
+说明：返回南昌地铁 1—4 号线主要站点名称、GCJ-02 坐标与线色，供主地图图层绘制；站点与走向为示意数据，通勤时长按站数与换乘次数估算。`services/transit.py` 以该数据计算 `transit` 出行方式的分段明细。
+
+---
+
+## 五、地图代理接口（规划中，当前未实现）
+
+> 现状：以下两个接口尚未开发。当前 `total_minutes` 由后端 `services/algorithm.py` 用 Haversine 直线距离 + 交通方式速度系数兜底估算，步行 + 地铁按地铁线网站点与换乘估算，不调用高德 Web 服务；真实通勤时长接入后再启用本节接口。
 
 ### 1. GET /api/map/duration —— 通勤时长（代理高德路径规划）
 
@@ -282,7 +303,7 @@ GET /api/pois?type=spot,leisure&district=东湖区,西湖区&page=1&page_size=20
 
 ---
 
-## 五、标签接口（服务端规划中；前端本地标签已实现）
+## 六、标签接口（服务端规划中；前端本地标签已实现）
 
 > 现状：FR-22 的 UI 与本地持久化已在 `trip.js` 实现（详情增删、侧栏筛选、批量移除），标签存在 `hongchen_state_v1.tags`；`Tag`、`POITag` 两张表已随模型建好，以下服务端接口尚未开发，用于后续登录与多端同步。
 
@@ -295,7 +316,7 @@ GET /api/pois?type=spot,leisure&district=东湖区,西湖区&page=1&page_size=20
 
 ---
 
-## 六、接口与需求追溯
+## 七、接口与需求追溯
 
 | 功能需求 | 对应接口 |
 |----------|----------|
@@ -311,7 +332,7 @@ GET /api/pois?type=spot,leisure&district=东湖区,西湖区&page=1&page_size=20
 
 ---
 
-## 七、前端调用说明
+## 八、前端调用说明
 
 - 前端通过 `src/api/http.js` 统一封装 fetch：相对路径直接请求，由 Vite 代理转发到 FastAPI；错误读取响应里的 `detail` 作为提示文本；分页参数由各业务模块自行拼接，没有统一的分页封装；
 - 开发期跨域由 Vite 代理转发到 FastAPI；
