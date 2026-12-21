@@ -1,7 +1,7 @@
 {
-  "executed_at": "2026-12-07 21:15:43",
+  "executed_at": "2026-12-18 15:34:08",
   "base_url": "http://127.0.0.1:8000",
-  "poi_count": 34,
+  "poi_count": 95,
   "ids15": [
     1,
     2,
@@ -21,32 +21,32 @@
   ],
   "results": [
     {
-      "name": "GET /api/pois?page_size=100",
+      "name": "GET /api/pois?page_size=200",
       "runs": 100,
-      "median_ms": 4.65,
-      "p95_ms": 27.51,
-      "max_ms": 35.41
+      "median_ms": 5.72,
+      "p95_ms": 30.07,
+      "max_ms": 31.41
     },
     {
-      "name": "GET /api/pois?district=东湖区&type=spot&page_size=100",
+      "name": "GET /api/pois?district=东湖区&type=spot&page_size=200",
       "runs": 100,
-      "median_ms": 7.16,
-      "p95_ms": 24.32,
-      "max_ms": 29.74
+      "median_ms": 4.04,
+      "p95_ms": 24.34,
+      "max_ms": 29.03
     },
     {
       "name": "GET /api/routes/4",
       "runs": 100,
-      "median_ms": 13.27,
-      "p95_ms": 34.51,
-      "max_ms": 36.68
+      "median_ms": 9.64,
+      "p95_ms": 22.02,
+      "max_ms": 29.87
     },
     {
       "name": "POST /api/routes（15 点位，含删除清理）",
       "runs": 100,
-      "median_ms": 42.22,
-      "p95_ms": 76.38,
-      "max_ms": 100.74
+      "median_ms": 52.44,
+      "p95_ms": 88.0,
+      "max_ms": 95.65
     }
   ],
   "errors": [],

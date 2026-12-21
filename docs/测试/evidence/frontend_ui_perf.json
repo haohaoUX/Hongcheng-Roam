@@ -1,26 +1,28 @@
 {
-  "measured_at": "2026-12-07T21:50:00+08:00",
+  "measured_at": "2026-12-18T13:59:00+08:00",
   "environment": {
     "browser": "Doubao 内置浏览器",
     "viewport": "935x703",
     "url": "http://127.0.0.1:5173/#/",
-    "method": "点击底部导航后等待两次 requestAnimationFrame，记录 performance.now 差值；每个方向 10 次，间隔 120 ms",
-    "note": "包含 Vue Router 切换与首帧渲染；不含网络请求"
+    "method": "点击底部导航后等待两次 requestAnimationFrame，记录 performance.now 差值；每个方向 10 次，间隔 250 ms",
+    "note": "包含 Vue Router 切换与首帧渲染；不含网络请求；2026-12-18 81 点位版本重测"
   },
   "metrics": {
     "NFR-PERF-06": {
       "target": "页面切换 ≤200 ms",
-      "map_to_plan_ms": [9.7, 19.8, 62.6, 21.5, 19.4, 17.7, 21.0, 14.2, 11.5, 19.2],
-      "plan_to_map_ms": [53.5, 38.3, 43.9, 50.9, 46.1, 86.4, 38.0, 42.4, 35.5, 40.5],
-      "map_to_plan_median_ms": 19.4,
-      "plan_to_map_median_ms": 43.9,
-      "max_ms": 86.4,
+      "map_to_plan_ms": [13.9, 11.5, 19.4, 11.4, 10.6, 17.7, 18.4, 9.9, 11.4, 13.6],
+      "plan_to_map_ms": [36.4, 33.5, 33.4, 33.9, 31.8, 33.9, 32.8, 32.3, 33.5, 30.7],
+      "map_to_plan_median_ms": 12.6,
+      "plan_to_map_median_ms": 33.5,
+      "max_ms": 36.4,
       "conclusion": "通过"
     },
     "NFR-PERF-04": {
       "target": "顺路最优前端 P95 ≤100 ms",
-      "basis": "以 15 点位顺路最优路线生成的端到端 P95 计，数据来自 performance_results.json 的 15 点位路线生成用例",
-      "p95_ms": 76.38,
+      "basis": "以 15 点位顺路最优路线生成的端到端 P95 计，数据来自 performance_results.json（2026-12-18 13:52:00）的 15 点位路线生成用例",
+      "median_ms": 51.41,
+      "p95_ms": 79.68,
+      "max_ms": 92.23,
       "conclusion": "通过"
     }
   }

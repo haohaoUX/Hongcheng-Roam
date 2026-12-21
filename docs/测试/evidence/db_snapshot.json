@@ -10,20 +10,23 @@
     "visited"
   ],
   "table_count": 7,
-  "poi_total": 37,
+  "poi_total": 108,
   "poi_types": {
-    "facility": 3,
-    "food": 8,
-    "leisure": 4,
-    "spot": 22
+    "facility": 13,
+    "food": 20,
+    "leisure": 12,
+    "spot": 63
   },
   "poi_districts": {
-    "东湖区": 10,
-    "新建区": 7,
-    "红谷滩区": 7,
-    "西湖区": 7,
-    "青云谱区": 1,
-    "青山湖区": 5
+    "东湖区": 16,
+    "南昌县": 11,
+    "安义县": 6,
+    "新建区": 15,
+    "红谷滩区": 19,
+    "西湖区": 16,
+    "进贤县": 6,
+    "青云谱区": 7,
+    "青山湖区": 12
   },
   "routes": [
     {
@@ -31,7 +34,7 @@
       "name": "路线1",
       "gen_mode": "smart",
       "travel_mode": "driving",
-      "total_minutes": 294,
+      "total_minutes": 293,
       "items": 4
     },
     {
@@ -41,6 +44,14 @@
       "travel_mode": "driving",
       "total_minutes": 226,
       "items": 3
+    },
+    {
+      "route_id": 3,
+      "name": "路线1 副本",
+      "gen_mode": "smart",
+      "travel_mode": "driving",
+      "total_minutes": 293,
+      "items": 4
     }
   ]
 }

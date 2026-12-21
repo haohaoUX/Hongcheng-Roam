@@ -3,24 +3,24 @@
   "passed": 30,
   "failed": 0,
   "not_run": 0,
-  "executed_at": "2026-12-09 00:19:02",
+  "executed_at": "2026-12-18 15:33:52",
   "base_url": "http://127.0.0.1:8000",
   "results": [
     {
       "case_id": "TC-API-001",
       "fr": "FR-02",
-      "title": "点位列表返回 37 条",
-      "expected": "total=37",
-      "actual": "HTTP 200，total=37",
+      "title": "点位列表返回 108 条",
+      "expected": "total=108",
+      "actual": "HTTP 200，total=108",
       "status": "通过",
-      "evidence": "GET /api/pois?page_size=100"
+      "evidence": "GET /api/pois?page_size=200"
     },
     {
       "case_id": "TC-API-002",
       "fr": "FR-03",
       "title": "东湖区 + 景点筛选",
       "expected": "仅返回东湖区景点且数量大于 0",
-      "actual": "HTTP 200，返回 6 条，区域=['东湖区']，类型=['spot']",
+      "actual": "HTTP 200，返回 8 条，区域=['东湖区']，类型=['spot']",
       "status": "通过",
       "evidence": "GET /api/pois?district=东湖区&type=spot&page_size=100"
     },
@@ -29,7 +29,7 @@
       "fr": "FR-06",
       "title": "关键词搜索滕王阁",
       "expected": "返回名称包含滕王阁的点位",
-      "actual": "HTTP 200，total=1，名称=['滕王阁']",
+      "actual": "HTTP 200，total=2，名称=['滕王阁', '地铁滕王阁站']",
       "status": "通过",
       "evidence": "GET /api/pois?keyword=滕王阁"
     },
@@ -65,7 +65,7 @@
       "fr": "FR-14",
       "title": "周边点位按距离升序",
       "expected": "距离均 ≤1000 且升序",
-      "actual": "HTTP 200，返回 3 条，距离=[475, 732, 983]",
+      "actual": "HTTP 200，返回 6 条，距离=[322, 475, 543, 732, 940, 983]",
       "status": "通过",
       "evidence": "GET /api/pois/1/nearby?radius=1000"
     },
@@ -74,7 +74,7 @@
       "fr": "FR-14",
       "title": "周边类型过滤",
       "expected": "仅返回景点且数量大于 0",
-      "actual": "HTTP 200，数量=5，类型=['spot']",
+      "actual": "HTTP 200，数量=8，类型=['spot']",
       "status": "通过",
       "evidence": "GET /api/pois/1/nearby?radius=2000&type=spot"
     },
@@ -128,7 +128,7 @@
       "fr": "FR-29",
       "title": "非法出行方式被拦截",
       "expected": "HTTP 422",
-      "actual": "HTTP 422，detail=[{'type': 'string_pattern_mismatch', 'loc': ['body', 'travel_mode'], 'msg': \"String should match pattern '^(driving|walking)$'\", 'input': 'bad', 'ctx': {'pattern': '^(driving|walking)$'}}]",
+      "actual": "HTTP 422，detail=[{'type': 'string_pattern_mismatch', 'loc': ['body', 'travel_mode'], 'msg': \"String should match pattern '^(driving|walking|transit)$'\", 'input': 'bad', 'ctx': {'pattern': '^(driving|walking|transit)$'}}]",
       "status": "通过",
       "evidence": "POST /api/routes travel_mode=bad"
     },
@@ -137,7 +137,7 @@
       "fr": "FR-29",
       "title": "三点样例驾车 201 分钟",
       "expected": "201 分钟且顺序 1→2→4",
-      "actual": "HTTP 201，route_id=3，total=201，items=[(1, 1), (2, 2), (3, 4)]",
+      "actual": "HTTP 201，route_id=4，total=201，items=[(1, 1), (2, 2), (3, 4)]",
       "status": "通过",
       "evidence": "POST /api/routes"
     },
@@ -148,7 +148,7 @@
       "expected": "3 条 item、坐标、备注齐全",
       "actual": "HTTP 200，items=[(1, 1, '上午登阁'), (2, 2, '中午吃饭'), (3, 4, '傍晚看喷泉')]",
       "status": "通过",
-      "evidence": "GET /api/routes/3"
+      "evidence": "GET /api/routes/4"
     },
     {
       "case_id": "TC-API-017",
@@ -157,7 +157,7 @@
       "expected": "259 分钟且模式 walking",
       "actual": "HTTP 200，total=259，mode=walking",
       "status": "通过",
-      "evidence": "PUT /api/routes/3/items"
+      "evidence": "PUT /api/routes/4/items"
     },
     {
       "case_id": "TC-API-018",
@@ -166,7 +166,7 @@
       "expected": "顺序 1→4→2 且时长变化",
       "actual": "HTTP 200，total=268，顺序=[1, 4, 2]",
       "status": "通过",
-      "evidence": "PUT /api/routes/3/items"
+      "evidence": "PUT /api/routes/4/items"
     },
     {
       "case_id": "TC-API-019",
@@ -175,7 +175,7 @@
       "expected": "名称更新成功",
       "actual": "HTTP 200，name=API验收样例路线-改名",
       "status": "通过",
-      "evidence": "PATCH /api/routes/3"
+      "evidence": "PATCH /api/routes/4"
     },
     {
       "case_id": "TC-API-020",
@@ -184,7 +184,7 @@
       "expected": "HTTP 400/422",
       "actual": "HTTP 400，detail=路线名称不能为空",
       "status": "通过",
-      "evidence": "PATCH /api/routes/3 name=空"
+      "evidence": "PATCH /api/routes/4 name=空"
     },
     {
       "case_id": "TC-API-021",
@@ -193,23 +193,23 @@
       "expected": "HTTP 400/422（不得 500）",
       "actual": "HTTP 422，响应={'detail': [{'type': 'string_type', 'loc': ['body', 'name'], 'msg': 'Input should be a valid string', 'input': 123}]}",
       "status": "通过",
-      "evidence": "PATCH /api/routes/3 name=123"
+      "evidence": "PATCH /api/routes/4 name=123"
     },
     {
       "case_id": "TC-API-022",
       "fr": "FR-30",
       "title": "复制路线生成独立副本",
       "expected": "副本名称与 3 条 item",
-      "actual": "HTTP 201，copy_id=4，name=API验收样例路线-改名 副本，items=3",
+      "actual": "HTTP 201，copy_id=5，name=API验收样例路线-改名 副本，items=3",
       "status": "通过",
-      "evidence": "POST /api/routes/3/copy"
+      "evidence": "POST /api/routes/4/copy"
     },
     {
       "case_id": "TC-API-023",
       "fr": "FR-25",
       "title": "路线列表返回摘要",
       "expected": "至少 2 条，含点位数与时长",
-      "actual": "HTTP 200，routes=[(1, 4, 294), (2, 3, 226), (3, 3, 268), (4, 3, 268)]",
+      "actual": "HTTP 200，routes=[(1, 4, 293), (2, 3, 226), (3, 4, 293), (4, 3, 268), (5, 3, 268)]",
       "status": "通过",
       "evidence": "GET /api/routes"
     },
@@ -254,16 +254,16 @@
       "fr": "FR-16",
       "title": "分页上限约束",
       "expected": "HTTP 422",
-      "actual": "HTTP 422，detail=[{'type': 'less_than_equal', 'loc': ['query', 'page_size'], 'msg': 'Input should be less than or equal to 100', 'input':",
+      "actual": "HTTP 422，detail=[{'type': 'less_than_equal', 'loc': ['query', 'page_size'], 'msg': 'Input should be less than or equal to 200', 'input':",
       "status": "通过",
-      "evidence": "GET /api/pois?page_size=101"
+      "evidence": "GET /api/pois?page_size=201"
     },
     {
       "case_id": "TC-API-029",
       "fr": "FR-26",
       "title": "测试数据清理",
       "expected": "临时路线全部删除",
-      "actual": "[{\"route_id\": 4, \"status\": 200, \"payload\": {\"code\": 0, \"message\": \"路线已删除\", \"data\": null}}, {\"route_id\": 3, \"status\": 200, \"payload\": {\"code\": 0, \"message\": \"路线已删除\", \"data\": null}}]",
+      "actual": "[{\"route_id\": 5, \"status\": 200, \"payload\": {\"code\": 0, \"message\": \"路线已删除\", \"data\": null}}, {\"route_id\": 4, \"status\": 200, \"payload\": {\"code\": 0, \"message\": \"路线已删除\", \"data\": null}}]",
       "status": "通过",
       "evidence": "DELETE /api/routes/{id}"
     },

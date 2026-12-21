@@ -1,7 +1,7 @@
 """洪城漫游 API 冒烟与验收测试。
 
 只用 Python 标准库，直接请求本地 FastAPI（默认 127.0.0.1:8000）。
-运行前确保后端已启动、数据库为当前 37 点位版本。
+运行前确保后端已启动、数据库为当前 108 点位版本。
 """
 
 from __future__ import annotations
@@ -68,8 +68,8 @@ def check(case_id, fr, title, expected, fn):
 
 def main() -> None:
     # FR-02 / FR-03 / FR-06：点位列表与筛选
-    check("TC-API-001", "FR-02", "点位列表返回 37 条", "total=37", lambda: (
-        (lambda r: (f"HTTP {r[0]}，total={r[1]['data']['total']}", r[0] == 200 and r[1]["data"]["total"] == 37, "GET /api/pois?page_size=100"))(request("GET", "/api/pois?page_size=100"))
+    check("TC-API-001", "FR-02", "点位列表返回 108 条", "total=108", lambda: (
+        (lambda r: (f"HTTP {r[0]}，total={r[1]['data']['total']}", r[0] == 200 and r[1]["data"]["total"] == 108, "GET /api/pois?page_size=200"))(request("GET", "/api/pois?page_size=200"))
     ))
     check("TC-API-002", "FR-03", "东湖区 + 景点筛选", "仅返回东湖区景点且数量大于 0", lambda: (
         (lambda r: (
@@ -227,7 +227,7 @@ def main() -> None:
         (lambda r: (f"HTTP {r[0]}，detail={str(r[1].get('detail'))[:120] if isinstance(r[1], dict) else r[1]}", r[0] == 422, "GET /api/pois?keyword=51字"))(request("GET", "/api/pois?keyword=" + "测" * 51))
     ))
     check("TC-API-028", "FR-16", "分页上限约束", "HTTP 422", lambda: (
-        (lambda r: (f"HTTP {r[0]}，detail={str(r[1].get('detail'))[:120] if isinstance(r[1], dict) else r[1]}", r[0] == 422, "GET /api/pois?page_size=101"))(request("GET", "/api/pois?page_size=101"))
+        (lambda r: (f"HTTP {r[0]}，detail={str(r[1].get('detail'))[:120] if isinstance(r[1], dict) else r[1]}", r[0] == 422, "GET /api/pois?page_size=201"))(request("GET", "/api/pois?page_size=201"))
     ))
 
     # 清理临时路线

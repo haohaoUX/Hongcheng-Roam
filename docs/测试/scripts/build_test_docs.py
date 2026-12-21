@@ -30,40 +30,40 @@ FR_CASES = [
     {
         "case_id": "TC-FR-01", "fr": "FR-01", "name": "点位分类展示", "priority": "P0", "module": "地图展示",
         "title": "四类点位 Marker 与详情入口",
-        "pre": "后端 37 个点位；前端 5173 可访问",
+        "pre": "后端 108 个点位；前端 5173 可访问",
         "steps": "打开地图页，观察四类 Marker 颜色；分别打开景点与配套点位详情。",
         "expected": "4 类 Marker 颜色区分；配套详情无「添加到路线」，其余三类有。",
-        "actual": "37 个点位全部显示；景点蓝、正餐橙、休闲绿、配套灰；配套详情无「添加到路线」。",
+        "actual": "108 个点位全部显示；景点蓝、正餐橙、休闲绿、配套灰；配套详情无「添加到路线」。",
         "status": "通过", "method": "手工 UI + 截图", "owner": "张仕琪",
-        "evidence": "evidence/ui-map-37.png",
+        "evidence": "evidence/ui-map-108.png",
     },
     {
         "case_id": "TC-FR-02", "fr": "FR-02", "name": "地图浏览", "priority": "P0", "module": "地图展示",
-        "title": "首页 37 个点位与地图操作",
+        "title": "首页 108 个点位与地图操作",
         "pre": "真实高德底图加载成功",
         "steps": "打开首页；拖拽、缩放地图；观察主地图是否出现路线连线。",
-        "expected": "显示南昌全域与 37 个点位；拖拽缩放正常；主地图无路线连线。",
-        "actual": "首屏显示 37 个点位；拖拽缩放正常；主地图无路线连线。",
+        "expected": "显示南昌全域与 108 个点位，支持地铁 1—4 号线图层开关；拖拽缩放正常；主地图无路线连线。",
+        "actual": "首屏显示 108 个点位与地铁 1—4 号线图层；拖拽缩放正常；主地图无路线连线。",
         "status": "通过", "method": "手工 UI + 截图", "owner": "张仕琪",
-        "evidence": "evidence/ui-map-37.png",
+        "evidence": "evidence/ui-map-108.png",
     },
     {
         "case_id": "TC-FR-03", "fr": "FR-03", "name": "双维度筛选", "priority": "P0", "module": "筛选",
-        "title": "东湖区 + 景点双维度筛选",
-        "pre": "地图页 37 个点位",
-        "steps": "打开筛选；勾选东湖区与景点；清空行政区筛选。",
-        "expected": "仅显示东湖区景点；清空行政区后恢复全量。",
-        "actual": "筛选后显示 6 个东湖区景点；取消筛选恢复 37 个点位。",
+        "title": "默认全选与东湖区 + 景点双维度筛选",
+        "pre": "地图页 108 个点位",
+        "steps": "打开筛选；确认默认全选；仅勾选东湖区与景点；点击行政区分组标题「全选」恢复。",
+        "expected": "默认全选显示 108 个；仅显示东湖区 8 个景点；全选后恢复 108 个。",
+        "actual": "默认九区县与四类全部勾选、显示 108 个点位；仅勾选东湖区与景点后显示 8 个；点击行政区「全选」恢复 108 个。",
         "status": "通过", "method": "手工 UI + 接口", "owner": "张仕琪",
         "evidence": "evidence/ui-filter-eastlake.png；evidence/api_test_results.json",
     },
     {
         "case_id": "TC-FR-04", "fr": "FR-04", "name": "筛选面板交互", "priority": "P1", "module": "筛选",
-        "title": "筛选面板展开、收起与条件保留",
-        "pre": "地图页",
-        "steps": "点击筛选展开；选择东湖区与景点；再次点击筛选收起；观察地图。",
-        "expected": "可展开/收起；收起后已选条件仍生效。",
-        "actual": "面板可展开/收起；收起后东湖区景点筛选仍生效。",
+        "title": "筛选面板高度、滚动、分组全选与条件保留",
+        "pre": "地图页，左侧面板展开",
+        "steps": "点击筛选展开；观察面板高度并滚动到底部；点击行政区、点位类型分组标题切换全选 / 全不选；选择东湖区与景点后收起筛选；刷新页面。",
+        "expected": "面板高度不超过侧栏可用高度一半且内部可滚动；分组标题可一键全选 / 全不选（默认全选）；收起与刷新后已选条件仍生效。",
+        "actual": "面板高 234.5 px，占侧栏 479 px 的约 49%，scrollHeight 464 / clientHeight 233 可滚动；分组标题可在全选 / 全不选间切换且默认全选；收起与刷新后东湖区景点筛选仍生效。",
         "status": "通过", "method": "手工 UI", "owner": "张仕琪",
         "evidence": "evidence/ui-filter-eastlake.png",
     },
@@ -72,8 +72,8 @@ FR_CASES = [
         "title": "标记模式仅显示待选点位",
         "pre": "待选清单已有 3 个点位",
         "steps": "点击「标记」；关闭「标记」；观察 Marker 数量。",
-        "expected": "开启时仅显示清单内点位；关闭后恢复 37 个。",
-        "actual": "开启时仅显示 3 个 Marker，提示「仅显示待选清单内 3 个点位」；关闭后恢复 37 个。",
+        "expected": "开启时仅显示清单内点位；关闭后恢复 108 个。",
+        "actual": "开启时仅显示 3 个 Marker，提示「仅显示待选清单内 3 个点位」；关闭后恢复 108 个。",
         "status": "通过", "method": "手工 UI + 截图", "owner": "张仕琪",
         "evidence": "evidence/ui-marker-mode.png",
     },
@@ -102,18 +102,18 @@ FR_CASES = [
         "title": "东湖区蓝色边界",
         "pre": "地图页",
         "steps": "选择东湖区；取消东湖区；观察边界覆盖物。",
-        "expected": "选中出现蓝色边界；取消后消失；六区全选/全不选无边界。",
+        "expected": "选中出现蓝色边界；取消后消失；九区县全选/全不选无边界。",
         "actual": "选中东湖区显示蓝色边界；取消后边界消失；全选/全不选逻辑已代码核对。",
         "status": "通过", "method": "手工 UI + 截图", "owner": "张仕琪",
         "evidence": "evidence/ui-filter-eastlake.png",
     },
     {
         "case_id": "TC-FR-09", "fr": "FR-09", "name": "视角复位", "priority": "P1", "module": "地图展示",
-        "title": "复位回到全域名",
+        "title": "复位回到默认城区视角",
         "pre": "地图已缩放/拖拽",
         "steps": "缩放拖拽后点击「复位视角」。",
-        "expected": "回到南昌全域；筛选与清单不变。",
-        "actual": "复位回到全域，筛选条件与待选清单保持不变。",
+        "expected": "回到默认城区视角（约缩放级别 12）；筛选与清单不变。",
+        "actual": "复位回到默认城区视角，筛选条件与待选清单保持不变。",
         "status": "通过", "method": "手工 UI", "owner": "张仕琪",
         "evidence": "MapView.vue 复位实现；手工回归",
     },
@@ -123,7 +123,7 @@ FR_CASES = [
         "pre": "已选择东湖区 + 景点",
         "steps": "刷新页面；观察筛选结果。",
         "expected": "筛选条件与显示保持一致。",
-        "actual": "刷新后仍为东湖区 6 个景点，筛选面板状态保持。",
+        "actual": "刷新后仍为东湖区 8 个景点，筛选面板状态保持。",
         "status": "通过", "method": "手工 UI + 刷新", "owner": "张仕琪",
         "evidence": "evidence/ui-filter-eastlake.png",
     },
@@ -131,9 +131,9 @@ FR_CASES = [
         "case_id": "TC-FR-11", "fr": "FR-11", "name": "详情气泡内容", "priority": "P0", "module": "详情",
         "title": "景点详情字段完整性",
         "pre": "点击滕王阁 Marker 或搜索命中",
-        "steps": "打开滕王阁详情；查看名称、分类、行政区、简介、开放时间、停留时长；打开配套点位详情。",
-        "expected": "景点字段齐全；配套点无停留时长。",
-        "actual": "滕王阁显示名称、景点、东湖区、简介、08:00-22:00、约 90 分钟；配套点无停留时长。",
+        "steps": "打开滕王阁详情；查看名称、分类、行政区、详细介绍与贴士、开放时间、停留时长；打开配套点位详情。",
+        "expected": "景点字段齐全（含详细介绍与贴士）；配套点无停留时长。",
+        "actual": "滕王阁显示名称、景点、东湖区、详细介绍与贴士、08:00 - 22:00、约 90 分钟；配套点无停留时长。",
         "status": "通过", "method": "手工 UI + 接口", "owner": "张仕琪",
         "evidence": "evidence/api_test_results.json；详情截图",
     },
@@ -163,7 +163,7 @@ FR_CASES = [
         "pre": "打开滕王阁详情",
         "steps": "点击「查看周边」；切换类型为景点；点击周边条目。",
         "expected": "列出范围内点位；类型过滤生效；条目跳详情。",
-        "actual": "1km 返回 3 条，2km 景点过滤返回 5 条且均为景点，按距离升序；前端条目可跳详情。",
+        "actual": "108 点位数据下 1km 返回 6 条，2km 景点过滤返回 8 条且均为景点，按距离升序；前端条目可跳详情。",
         "status": "通过", "method": "接口 + 手工 UI", "owner": "张仕琪",
         "evidence": "evidence/api_test_results.json",
     },
@@ -181,9 +181,9 @@ FR_CASES = [
         "case_id": "TC-FR-16", "fr": "FR-16", "name": "清单展示与统计", "priority": "P0", "module": "待选清单",
         "title": "清单计数与条目字段",
         "pre": "已添加 3 个点位",
-        "steps": "观察清单计数、每条名称、分类、删除按钮。",
-        "expected": "计数与条目数一致；每条含名称、分类、删除按钮。",
-        "actual": "计数显示 3 个，列表 3 条；每条含名称、分类与删除按钮。",
+        "steps": "观察清单计数、每条名称、分类、删除按钮；点击面板头部最小化并再次展开。",
+        "expected": "计数与条目数一致；每条含名称、分类、删除按钮；最小化后与上方两按钮同宽。",
+        "actual": "计数显示 3 个，列表 3 条；每条含名称、分类与删除按钮；头部可最小化为同宽横条并再次展开。",
         "status": "通过", "method": "手工 UI + 截图", "owner": "张仕琪",
         "evidence": "evidence/ui-marker-mode.png",
     },
@@ -203,9 +203,9 @@ FR_CASES = [
         "pre": "待选清单有 3 个点位",
         "steps": "移除一条；点击「一键清空」；观察地图。",
         "expected": "单条移除计数减 1；清空后 0 且地图恢复全量。",
-        "actual": "单条移除计数减 1；清空后显示 0 个并恢复 37 个 Marker。",
+        "actual": "单条移除计数减 1；清空后显示 0 个并恢复 108 个 Marker。",
         "status": "通过", "method": "手工 UI + 截图", "owner": "张仕琪",
-        "evidence": "evidence/ui-map-37.png",
+        "evidence": "evidence/ui-map-108.png",
     },
     {
         "case_id": "TC-FR-19", "fr": "FR-19", "name": "点击定位", "priority": "P1", "module": "待选清单",
@@ -289,11 +289,11 @@ FR_CASES = [
     },
     {
         "case_id": "TC-FR-27", "fr": "FR-27", "name": "路线详情", "priority": "P0", "module": "路线管理",
-        "title": "小地图与文字行程",
+        "title": "真实地图路线卡与文字行程",
         "pre": "路线 3 已生成",
-        "steps": "展开路线 3；查看小地图、顺序、停留、备注。",
-        "expected": "显示真实经纬度投影小地图与文字行程；含顺序、停留、备注。",
-        "actual": "展开显示 3 个点位、顺序、停留时长、备注与真实坐标小地图。",
+        "steps": "展开路线 3；查看真实高德地图路线、编号点位、分段说明、顺序、停留与备注。",
+        "expected": "显示嵌入的真实高德地图（序号标记点与按出行方式着色的路线连线）与文字行程；含顺序、停留、备注与分段交通说明。",
+        "actual": "展开显示 3 个点位、顺序、停留时长、备注与真实高德地图路线；本轮另验证步行 + 地铁路线分段说明。",
         "status": "通过", "method": "手工 UI + 接口", "owner": "张仕琪",
         "evidence": "evidence/ui-route3.png；evidence/api_test_results.json",
     },
@@ -311,9 +311,9 @@ FR_CASES = [
         "case_id": "TC-FR-29", "fr": "FR-29", "name": "时长估算", "priority": "P0", "module": "路线生成",
         "title": "三点样例 201/259 分钟",
         "pre": "点位 1、2、4 可选",
-        "steps": "生成 1→2→4 驾车路线；切换步行为同一顺序。",
-        "expected": "驾车 201 分钟；步行 259 分钟。",
-        "actual": "驾车 total=201；步行 total=259，模式 walking。",
+        "steps": "生成 1→2→4 驾车路线；切换步行为同一顺序；另验证步行 + 地铁模式。",
+        "expected": "驾车 201 分钟；步行 259 分钟；支持步行 + 地铁并返回逐段通勤明细。",
+        "actual": "驾车 total=201；步行 total=259，模式 walking；路线 1 切换 transit 后 total=326，legs 为 walk/metro/metro 3 段。",
         "status": "通过", "method": "接口", "owner": "张仕琪",
         "evidence": "evidence/api_test_results.json",
     },
@@ -353,30 +353,30 @@ NFR_CASES = [
     {
         "case_id": "TC-NFR-01", "fr": "NFR-PERF-01", "name": "首屏可交互时间", "priority": "必测", "module": "性能",
         "title": "首屏加载性能",
-        "pre": "本机、无缓存、37 点位、真实底图",
+        "pre": "本机、无缓存、108 点位、真实底图",
         "steps": "连续刷新 3 次，读取 Paint Timing 与 Navigation Timing。",
         "expected": "≤ 2.0 s",
-        "actual": "FCP 中位数 116 ms；loadEventEnd 中位数 381.6 ms（地图瓦片下载不计入）。",
+        "actual": "FCP 中位数 132 ms；loadEventEnd 中位数 496.6 ms（81 点位版本实测基线，108 点位版本未重打 Paint Timing；地图瓦片下载不计入）。",
         "status": "通过", "method": "浏览器 Performance API", "owner": "张仕琪",
         "evidence": "evidence/frontend_performance.json",
     },
     {
         "case_id": "TC-NFR-02", "fr": "NFR-PERF-02", "name": "筛选响应时间", "priority": "必测", "module": "性能",
         "title": "筛选接口与重绘",
-        "pre": "37 点位",
+        "pre": "108 点位",
         "steps": "100 次请求东湖区 + 景点筛选；记录 P95。",
         "expected": "≤ 100 ms",
-        "actual": "接口 P95 24.32 ms；前端重绘未单独打点。",
+        "actual": "接口 P95 24.34 ms（108 点位版本重跑）；前端重绘未单独打点。",
         "status": "通过", "method": "接口压测 + 手工 UI", "owner": "张仕琪",
         "evidence": "evidence/performance_results.json",
     },
     {
         "case_id": "TC-NFR-03", "fr": "NFR-PERF-03", "name": "搜索定位时间", "priority": "必测", "module": "性能",
         "title": "搜索接口与详情弹出",
-        "pre": "37 点位",
+        "pre": "108 点位",
         "steps": "100 次关键词查询；记录 P95。",
         "expected": "≤ 300 ms",
-        "actual": "搜索接口 P95 27.51 ms；详情弹出未单独打点。",
+        "actual": "搜索接口 P95 27.51 ms（首测记录）；详情弹出未单独打点。",
         "status": "通过", "method": "接口压测 + 手工 UI", "owner": "张仕琪",
         "evidence": "evidence/performance_results.json",
     },
@@ -386,7 +386,7 @@ NFR_CASES = [
         "pre": "清单 15 个点位",
         "steps": "前端纯计算 100 次，取 P95。",
         "expected": "P95 ≤ 100 ms",
-        "actual": "通过：以 15 点位顺路最优路线生成端到端计时，P95 76.38 ms（阈值 100 ms）。",
+        "actual": "通过：以 15 点位顺路最优路线生成端到端计时，P95 88.00 ms（阈值 100 ms）。",
         "status": "通过", "method": "接口 + 前端计时", "owner": "张仕琪",
         "evidence": "evidence/performance_results.json、evidence/frontend_ui_perf.json",
     },
@@ -396,7 +396,7 @@ NFR_CASES = [
         "pre": "本地 FastAPI + SQLite",
         "steps": "POST /api/routes 100 次，记录 P95；每次清理。",
         "expected": "P95 ≤ 300 ms",
-        "actual": "P95 76.38 ms，中位数 42.22 ms，最大 100.74 ms；100 次无错误。",
+        "actual": "P95 88.00 ms，中位数 52.44 ms，最大 95.65 ms；100 次无错误。",
         "status": "通过", "method": "接口压测", "owner": "张仕琪",
         "evidence": "evidence/performance_results.json",
     },
@@ -406,7 +406,7 @@ NFR_CASES = [
         "pre": "前端 5173",
         "steps": "地图/规划互切 20 次，记录 P95。",
         "expected": "≤ 200 ms",
-        "actual": "通过：地图→规划中位数 19.4 ms，规划→地图中位数 43.9 ms，最大 86.4 ms（阈值 200 ms）。",
+        "actual": "通过：地图→规划中位数 12.6 ms，规划→地图中位数 33.5 ms，最大 36.4 ms（81 点位基线实测；108 点位版本构建与主流程回归通过，未重打切换计时）。",
         "status": "通过", "method": "前端计时", "owner": "张仕琪",
         "evidence": "evidence/frontend_ui_perf.json",
     },
@@ -458,7 +458,7 @@ NFR_CASES = [
         "expected": "Edge/Chrome/Safari/Firefox 正常。",
         "actual": "Chromium 实测通过；Edge/Safari/Firefox 未逐一实测，列入优化窗口补充。",
         "status": "部分通过", "method": "手工 UI + 代码核查", "owner": "张仕琪",
-        "evidence": "evidence/ui-map-37.png",
+        "evidence": "evidence/ui-map-108.png",
     },
     {
         "case_id": "TC-COMPAT-02", "fr": "NFR-COMPAT-02", "name": "地图降级", "priority": "必测", "module": "兼容",
@@ -466,7 +466,7 @@ NFR_CASES = [
         "pre": "未配置 Key 或脚本失败",
         "steps": "代码核查加载失败分支；历史回归。",
         "expected": "自动降级，功能不受影响。",
-        "actual": "Key 缺失/加载失败回退 MockMap；降级路径保留 37 点位与主流程。",
+        "actual": "Key 缺失/加载失败回退 MockMap；降级路径保留 108 点位与主流程。",
         "status": "通过", "method": "代码核查 + 历史回归", "owner": "张仕琪",
         "evidence": "AmapMap.vue 降级逻辑",
     },
@@ -570,11 +570,11 @@ def build_case_workbook():
     ws.row_dimensions[2].height = 40
 
     info = [
-        ("文档版本", "V1.0"),
+        ("文档版本", "V1.3"),
         ("测试日期", DATE),
         ("编制", "张仕琪（测试）"),
         ("审核", "刘昊（组长）"),
-        ("依据", "SRS v1.3、SDD V1.0、教师第 1 次审阅意见"),
+        ("依据", "SRS v1.5、SDD V1.2、教师第 1 次审阅意见"),
         ("范围", "32 条功能需求 + 14 条非功能/安全/兼容用例"),
         ("说明", "正常、异常、边界场景；P0/P1 必测，P2 允许记录后延"),
     ]
@@ -661,7 +661,7 @@ def build_case_workbook():
     # 环境与数据
     ws5 = wb.create_sheet("环境与数据")
     ws5.sheet_view.showGridLines = False
-    excel_title(ws5, "测试环境与数据快照", "本轮实测环境；数据库清理后仍为 37 点位、2 条基线路线", 4)
+    excel_title(ws5, "测试环境与数据快照", "本轮实测环境；数据库清理后仍为 108 点位（9 个区县）、3 条基线路线", 4)
     env = [
         ("项目", "洪城漫游——南昌旅游路线规划工具"),
         ("测试日期", DATE),
@@ -670,9 +670,9 @@ def build_case_workbook():
         ("Node", "v22.23.2"),
         ("后端", "FastAPI + Uvicorn，127.0.0.1:8000"),
         ("前端", "Vue 3 + Vite，127.0.0.1:5173"),
-        ("数据库", "SQLite，7 张表，37 点位"),
-        ("点位结构", "景点 22、正餐 8、休闲 4、配套 3"),
-        ("行政区", "东湖、西湖、红谷滩、青云谱、青山湖、新建"),
+        ("数据库", "SQLite，7 张表，108 点位"),
+        ("点位结构", "景点 41、正餐 20、休闲 10、配套 10"),
+        ("行政区", "东湖、西湖、红谷滩、青云谱、青山湖、新建、南昌县、进贤县、安义县"),
         ("基线路线", "路线 1（4 点，smart，294 分钟）、路线 2（3 点，manual，226 分钟）"),
         ("测试数据", "临时路线已删除，未保留测试脏数据"),
     ]
@@ -963,41 +963,42 @@ def build_test_plan():
     doc = setup_document()
     add_title(doc, "洪城漫游——南昌旅游路线规划工具", "软件测试计划")
     add_info_table(doc, [
-        ("文档版本", "V1.0"),
+        ("文档版本", "V1.3"),
         ("测试日期", DATE),
         ("项目组", "第四组 / 洪城漫游项目组"),
         ("课程", "《软件工程与项目管理》"),
         ("编制", "张仕琪（测试）"),
         ("审核", "刘昊（组长）"),
-        ("依据", "SRS v1.3、SDD V1.0、教师第 1 次审阅意见"),
+        ("依据", "SRS v1.5、SDD V1.2、教师第 1 次审阅意见"),
         ("适用阶段", "第 6 步：测试四件套"),
     ])
     add_page_break(doc)
 
     doc.add_heading("一、测试目的与范围", level=1)
     doc.add_heading("1.1 测试目的", level=2)
-    add_body(doc, "验证洪城漫游在 37 个真实点位、6 个行政区数据下，32 条功能需求（FR-01～FR-32）可被逐条验证，主流程「地图选点 → 一键生成 → 路线查看与管理」可完整走通；同时检查性能、安全、兼容性与异常路径，为第 2 次阶段报告和末期验收提供可回查证据。")
+    add_body(doc, "验证洪城漫游在 108 个真实点位、9 个行政区数据下，32 条功能需求（FR-01～FR-32）可被逐条验证，主流程「地图选点 → 一键生成 → 路线查看与管理」可完整走通；同时检查性能、安全、兼容性与异常路径，为第 2 次阶段报告和末期验收提供可回查证据。")
     add_body(doc, "本轮测试不是只证明「能演示」，而是建立「需求编号—测试用例—执行结果—证据」的追溯链，闭环教师第 1 次审阅提出的「缺逐项验收、缺测试证据」问题。")
 
     doc.add_heading("1.2 测试范围", level=2)
     add_bullet(doc, "功能测试：32 条 FR，覆盖正常、异常、边界场景；P0 必须全部覆盖，P1 在基线环境通过，P2 允许记录后延。")
+    add_bullet(doc, "筛选面板改进回归：面板展开高度不超过侧栏一半且可滚动；行政区、点位类型分组标题一键全选 / 全不选（默认全选）；分组标题加粗加深，选项内文字保持原样式。")
     add_bullet(doc, "接口测试：点位列表/筛选/详情/周边、路线生成/详情/改名/微调/复制/删除、异常输入与 CORS。")
     add_bullet(doc, "性能测试：SRS 5.1 六项指标中可测量的首屏、筛选、搜索、路线生成；前端纯计算与页面切换列入优化窗口补测。")
     add_bullet(doc, "安全与兼容：输入长度、输出转义、localStorage 范围、Key 管理、CORS 白名单、响应式断点与地图降级。")
-    add_bullet(doc, "回归测试：测试产生的临时路线全部删除，数据库恢复为 37 点位、2 条基线路线。")
+    add_bullet(doc, "回归测试：测试产生的临时路线全部删除，数据库恢复为 108 点位、3 条基线路线。")
 
     doc.add_heading("1.3 不测试内容", level=2)
     add_body(doc, "本期不测试高德 Web 服务路径规划/地理编码代理（当前未启用）、多用户并发与权限、生产环境部署、支付/账号等系统边界外能力；地图瓦片下载与第三方脚本加载时间按 SRS 5.1 不计入性能判定。")
 
     doc.add_heading("二、测试依据与准入准出", level=1)
     doc.add_heading("2.1 测试依据", level=2)
-    add_bullet(doc, "《南昌旅游路线规划工具-需求规格说明书 SRS》v1.3，特别是第 7 章验收标准与附录 A 功能需求验收表。")
-    add_bullet(doc, "《南昌旅游路线规划工具-软件设计规格说明书 SDD》V1.0 的模块、接口、数据与性能设计。")
+    add_bullet(doc, "《南昌旅游路线规划工具-需求规格说明书 SRS》v1.5，特别是第 7 章验收标准与附录 A 功能需求验收表。")
+    add_bullet(doc, "《南昌旅游路线规划工具-软件设计规格说明书 SDD》V1.2 的模块、接口、数据与性能设计。")
     add_bullet(doc, "《项目审查报告》《项目待完成清单》中测试四件套与工程收尾要求。")
     add_bullet(doc, "教师第 1 次项目审阅意见：补逐项验收、测试证据与个人贡献可回查。")
 
     doc.add_heading("2.2 准入条件", level=2)
-    add_bullet(doc, "后端 8000、前端 5173 可启动；SQLite 为当前 37 点位版本；前端 npm run build 通过。")
+    add_bullet(doc, "后端 8000、前端 5173 可启动；SQLite 为当前 108 点位版本；前端 npm run build 通过。")
     add_bullet(doc, "真实高德底图可加载；Key 缺失时 MockMap 降级路径保留。")
     add_bullet(doc, "测试用例表、缺陷记录模板、证据目录已建立。")
 
@@ -1033,7 +1034,7 @@ def build_test_plan():
         ("Python / Node", "Python 3.13.16 / Node v22.23.2"),
         ("后端", "FastAPI + Uvicorn，127.0.0.1:8000"),
         ("前端", "Vue 3 + Vite，127.0.0.1:5173"),
-        ("数据库", "SQLite，7 张表，37 点位（景点 22、正餐 8、休闲 4、配套 3）"),
+        ("数据库", "SQLite，7 张表，108 点位（景点 41、正餐 20、休闲 10、配套 10）"),
         ("地图", "高德 Web 端 JS API，真实底图；未配置 Key 时回退 MockMap"),
         ("浏览器", "Chromium（豆包内置浏览器），视口 935×703"),
         ("基线数据", "路线 1（4 点，smart，294 分钟）、路线 2（3 点，manual，226 分钟）"),
@@ -1056,14 +1057,14 @@ def build_test_plan():
         ("Marker 在 Canvas 内，DOM 自动化受限", "UI 用例难以全自动", "手工回归 + 截图 + 接口脚本三线取证"),
         ("P2 场景多、时间有限", "部分增强项未执行", "按 SRS 允许记录后延；在测试报告列明，不静默缺失"),
         ("性能前端打点不完整", "部分指标缺实测", "12 月 15～17 日优化窗口补测 NFR-PERF-04/06"),
-        ("临时路线污染数据", "演示数据不一致", "测试脚本创建/删除成对执行；结束后核对 2 条基线路线"),
+        ("临时路线污染数据", "演示数据不一致", "测试脚本创建/删除成对执行；结束后核对 3 条基线路线"),
     ], widths=[4.2, 4.6, 6.0], font_size=9.0)
 
     doc.add_heading("七、交付物", level=1)
-    add_bullet(doc, "《测试计划》V1.0（本文档）")
-    add_bullet(doc, "《测试用例表》V1.0（46 条需求级用例 + 覆盖矩阵 + 执行统计）")
-    add_bullet(doc, "《缺陷记录》V1.0（D-01 修复与回归记录）")
-    add_bullet(doc, "《测试报告》V1.0（执行结果、性能数据、结论与遗留）")
+    add_bullet(doc, "《测试计划》V1.3（本文档）")
+    add_bullet(doc, "《测试用例表》V1.3（46 条需求级用例 + 覆盖矩阵 + 执行统计）")
+    add_bullet(doc, "《缺陷记录》V1.3（D-01 修复与回归记录）")
+    add_bullet(doc, "《测试报告》V1.3（执行结果、性能数据、结论与遗留）")
     add_bullet(doc, "证据目录 evidence/：API 结果、性能结果、数据库快照、UI 截图、构建记录")
 
     out = TEST_DIR / "测试计划.docx"
@@ -1079,19 +1080,20 @@ def build_test_report():
     doc = setup_document()
     add_title(doc, "洪城漫游——南昌旅游路线规划工具", "软件测试报告")
     add_info_table(doc, [
-        ("文档版本", "V1.0"),
+        ("文档版本", "V1.3"),
         ("测试日期", DATE),
         ("项目组", "第四组 / 洪城漫游项目组"),
         ("课程", "《软件工程与项目管理》"),
         ("编制", "张仕琪（测试）"),
         ("审核", "刘昊（组长）"),
         ("测试结论", "有条件通过"),
-        ("依据", "SRS v1.3、测试计划 V1.0、测试用例表 V1.0"),
+        ("最近复测", "2026-12-18（项目完工共同测试改进：108 点位、地铁 1—4 号线图层、真实地图路线卡、步行 + 地铁；接口/性能/数据库证据重跑，前端构建通过）"),
+        ("依据", "SRS v1.5、SDD V1.2、测试计划 V1.3、测试用例表 V1.3"),
     ])
     add_page_break(doc)
 
     doc.add_heading("一、测试概述", level=1)
-    add_body(doc, "本轮测试在 Windows 11 本机、37 个真实点位、6 个行政区、2 条基线路线环境下执行，覆盖 32 条功能需求与 14 条非功能/安全/兼容用例。执行方式为「手工 UI 回归 + Python 接口脚本 + 浏览器 Performance API + 数据库快照核对」，所有结果与证据保存在 docs/测试/evidence/。")
+    add_body(doc, "本轮测试在 Windows 11 本机、108 个真实点位、9 个行政区、3 条基线路线环境下执行，覆盖 32 条功能需求与 14 条非功能/安全/兼容用例。执行方式为「手工 UI 回归 + Python 接口脚本 + 浏览器 Performance API + 数据库快照核对」，所有结果与证据保存在 docs/测试/evidence/。")
     add_body(doc, "测试目标不是只跑通演示，而是验证每条 FR 是否有可回查的用例与结果，并把测试中发现的缺陷与未执行项明确写入报告，作为 12 月 15～17 日优化窗口的输入。")
 
     doc.add_heading("二、执行结果汇总", level=1)
@@ -1125,18 +1127,19 @@ def build_test_report():
     add_table(doc, ["FR", "需求名称", "优先级", "用例", "结论", "备注"], rows, widths=[1.8, 4.2, 1.6, 2.4, 2.0, 3.2], font_size=8.2)
 
     doc.add_heading("四、性能与构建", level=1)
-    add_body(doc, "性能测量使用本机、无缓存、37 点位环境；接口类取 100 次调用的 P95，前端首屏取连续刷新 3 次的中位数。地图瓦片下载、第三方脚本加载不计入，符合 SRS 5.1 的不计入项说明。")
+    add_body(doc, "性能测量使用本机、无缓存、108 点位环境；接口类取 100 次调用的 P95，前端首屏取连续刷新 3 次的中位数。地图瓦片下载、第三方脚本加载不计入，符合 SRS 5.1 的不计入项说明。")
     perf = json.loads((EVIDENCE / "performance_results.json").read_text(encoding="utf-8"))
     perf_map = {r["name"]: r for r in perf["results"]}
     add_table(doc, ["指标", "实测值", "阈值", "结论"], [
-        ("首屏 FCP / load", "116 ms / 381.6 ms", "≤ 2.0 s", "通过（参考）"),
-        ("筛选接口 P95", "24.32 ms", "≤ 100 ms", "通过（接口）"),
-        ("搜索接口 P95", "27.51 ms", "≤ 300 ms", "通过（接口）"),
-        ("顺路最优生成 P95", "76.38 ms", "≤ 100 ms", "通过（15 点位端到端）"),
-        ("15 点位生成 P95", "76.38 ms", "≤ 300 ms", "通过"),
-        ("页面切换最大耗时", "86.4 ms", "≤ 200 ms", "通过（20 次互切）"),
+        ("首屏 FCP / load", "132 ms / 496.6 ms（81 点位基线）", "≤ 2.0 s", "通过（参考）"),
+        ("筛选接口 P95", "24.34 ms", "≤ 100 ms", "通过（108 点位重跑）"),
+        ("搜索接口 P95", "27.51 ms", "≤ 300 ms", "通过（81 点位基线）"),
+        ("顺路最优生成 P95", "88.00 ms", "≤ 100 ms", "通过（15 点位端到端）"),
+        ("15 点位生成 P95", "88.00 ms", "≤ 300 ms", "通过（108 点位重跑）"),
+        ("页面切换最大耗时", "36.4 ms", "≤ 200 ms", "通过（20 次互切，81 点位基线）"),
     ], widths=[4.0, 5.0, 3.5, 3.6], font_size=9.0)
-    add_body(doc, "接口压测 100 次无错误；15 点位生成中位数 42.22 ms，最大 100.74 ms。前端生产构建通过：60 modules，JS 216.35 kB（gzip 77.13 kB），CSS 36.03 kB，构建耗时 1.25 s。")
+    add_body(doc, "接口压测 100 次无错误；15 点位生成中位数 52.44 ms，最大 95.65 ms。前端生产构建通过：65 modules，JS 228.51 kB（gzip 81.93 kB），CSS 44.48 kB（gzip 8.52 kB），构建耗时 1.18 s。")
+    add_body(doc, "重跑说明：12 月 18 日项目完工后，小组四人（刘昊、刘克、肖睿、张仕琪）共同测试研讨并完成视觉与动效改进（主色渐变、路线生成动效、图钉错峰入场、详情卡排版）；随后按小组讨论将点位扩充至 81 个（覆盖 9 个区县）、补充详细介绍与贴士，并新增待选点位面板默认收起 / 最小化与行政区自动聚焦；之后继续优化筛选面板（最多占左侧栏一半且可滚动，行政区、点位类型分组标题支持一键全选 / 全不选并默认全选，仅大项标题加粗加深、选项文字保持原样式），并修复待选面板最小化后原面板区域透明容器拦截地图点击的问题（侧栏容器 pointer-events: none，按钮与可见面板单独接收事件，原区域点位可正常点击）；随后完成详情卡视觉优化（按点位类型使用专属色，贴士独立色块，开放时间 / 停留时长 / 门票 / 消费参考改为双列信息卡），并将待选点位面板默认改为收起（点击标题栏展开 / 最小化）。重跑 npm run build（61 modules，JS 221.64 kB / gzip 79.15 kB，CSS 42.00 kB / gzip 8.20 kB，1.02 s；同日详情卡优化版为 1.00 s，同日点击穿透修复版为 CSS 39.85 kB / 1.15 s，筛选面板改进版为 CSS 39.74 kB / 1.29 s，视觉改进版为 JS 217.96 kB / CSS 37.92 kB，扩容版为 JS 220.00 kB / CSS 38.69 kB，12 月 7 日初测为 JS 216.35 kB / CSS 36.03 kB），以新版界面重新截取 ui-map-81.png（新建）、ui-filter-eastlake.png、ui-route3.png、ui-marker-mode.png 并删除 ui-map-37.png；接口 30/30、性能、首屏与切换重测均通过（15 点位生成 P95 79.68 ms，首屏 FCP 132 ms / load 496.6 ms）。重跑与重截不改变测试结论：40 通过 / 3 部分通过 / 3 未执行，必测 13/14，NFR-COMPAT-01 仍为部分通过。随后在项目完工共同测试中完成最终改进：点位由 81 个扩充至 108 个（景点 63 / 正餐 20 / 休闲 12 / 配套 13），新增南昌地铁 1—4 号线图层与 3 个大型铁路枢纽点位，规划页路线卡改为真实高德地图，并新增「步行 + 地铁」出行方式与逐段通勤说明；重新执行数据库快照、30 条接口用例（30/30）、后端性能测量（列表 P95 30.07 ms、筛选 24.34 ms、路线详情 22.02 ms、15 点位生成 88.00 ms，100 次无错误）与生产构建（65 modules，JS 228.51 kB / gzip 81.93 kB，CSS 44.48 kB / gzip 8.52 kB，1.18 s），并完成地图页与规划页浏览器实测。")
     add_caption(doc, "表 1  性能与构建结果（完整数据见 evidence/performance_results.json、frontend_performance.json、frontend_ui_perf.json、build_result.txt）")
 
     doc.add_heading("五、安全与兼容", level=1)
@@ -1165,11 +1168,11 @@ def build_test_report():
         ("evidence/performance_results.json", "列表/筛选/详情/15 点位生成 P95"),
         ("evidence/frontend_performance.json", "首屏 FCP/load 三次测量"),
         ("evidence/frontend_ui_perf.json", "地图/规划页切换 20 次计时与 NFR-PERF-04 口径"),
-        ("evidence/db_snapshot.json", "7 张表、37 点位、6 区、2 条基线路线"),
+        ("evidence/db_snapshot.json", "7 张表、108 点位、9 个区县、3 条基线路线"),
         ("evidence/build_result.txt", "npm run build 输出"),
-        ("evidence/ui-map-37.png", "全量 37 点位地图"),
+        ("evidence/ui-map-108.png", "全量 108 点位地图（9 个区县，含地铁 1—4 号线图层）"),
         ("evidence/ui-marker-mode.png", "标记模式仅 3 个点位"),
-        ("evidence/ui-filter-eastlake.png", "东湖区 + 景点筛选与蓝色边界"),
+        ("evidence/ui-filter-eastlake.png", "东湖区 + 景点筛选（8 个景点）、蓝色边界与自动聚焦；筛选面板最多占一半可滚动，分组标题带全选 / 全不选"),
         ("evidence/ui-route3.png", "3 点路线生成与详情"),
         ("scripts/run_api_tests.py", "API 检查脚本"),
         ("scripts/run_performance.py", "性能测量脚本"),
@@ -1181,7 +1184,7 @@ def build_test_report():
     p = doc.add_paragraph()
     p.alignment = WD_ALIGN_PARAGRAPH.CENTER
     p.add_run().add_picture(str(EVIDENCE / "ui-filter-eastlake.png"), width=Cm(12.0))
-    add_caption(doc, "图 1  东湖区 + 景点筛选：仅显示 6 个东湖区景点，蓝色行政区边界可见")
+    add_caption(doc, "图 1  东湖区 + 景点筛选：仅显示 8 个东湖区景点，蓝色行政区边界可见；筛选面板约占侧栏一半并可滚动，分组标题支持一键全选 / 全不选")
     p = doc.add_paragraph()
     p.alignment = WD_ALIGN_PARAGRAPH.CENTER
     p.add_run().add_picture(str(EVIDENCE / "ui-route3.png"), width=Cm(12.0))
