@@ -52,7 +52,7 @@ class RouteCreate(BaseModel):
     gen_mode: str = Field(pattern="^(smart|manual)$")
     poi_ids: List[int]
     travel_mode: str = Field(
-        default="driving", pattern="^(driving|walking)$"
+        default="driving", pattern="^(driving|walking|transit)$"
     )
     # 生成前在待选清单里填写的备注：{poi_id: 备注}
     notes: Dict[int, str] = Field(default_factory=dict)
@@ -62,10 +62,20 @@ class RouteItemOut(BaseModel):
     seq: int
     poi_id: int
     name: str
+    poi_type: str = "spot"
     stay_minutes: Optional[int] = None
     user_note: Optional[str] = None
     longitude: float
     latitude: float
+
+
+class RouteLegOut(BaseModel):
+    from_seq: int
+    to_seq: int
+    mode: str
+    minutes: int
+    distance_km: float
+    detail: str
 
 
 class RouteOut(BaseModel):
@@ -75,6 +85,7 @@ class RouteOut(BaseModel):
     travel_mode: str
     total_minutes: Optional[int] = None
     items: List[RouteItemOut]
+    legs: List[RouteLegOut] = Field(default_factory=list)
 
 
 class RouteSummary(BaseModel):
@@ -100,5 +111,5 @@ class RouteItemsUpdate(BaseModel):
     items: List[ItemUpdate]
     # 微调后总时长需按出行方式重算，缺省与 create_route 一致
     travel_mode: str = Field(
-        default="driving", pattern="^(driving|walking)$"
+        default="driving", pattern="^(driving|walking|transit)$"
     )

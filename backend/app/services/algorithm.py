@@ -2,6 +2,8 @@
 import math
 from typing import List
 
+from app.services.transit import plan_transit_leg
+
 
 def haversine_km(a, b) -> float:
     """两点间球面距离（公里），a/b 为含 latitude/longitude 的对象。"""
@@ -41,14 +43,55 @@ def nearest_neighbor(pois: List) -> List:
 
 
 def estimate_total_minutes(ordered_pois, travel_mode: str = "driving") -> int:
-    """总时长 = 停留时长之和 + 通勤兜底估算（真实地图接入后可替换为高德时长）。"""
+    """总时长 = 停留时长之和 + 通勤估算。
+
+    driving/walking 使用原有直线距离与平均速度兜底估算；
+    transit 表示“步行 + 地铁”，逐段与纯步行比较后取更快方案。
+    """
     stay = sum(p.stay_minutes or 0 for p in ordered_pois)
-    speed_kmh = 30 if travel_mode == "driving" else 5
     commute = 0
     for a, b in zip(ordered_pois, ordered_pois[1:]):
-        km = haversine_km(a, b)
-        commute += round(km / speed_kmh * 60)
+        if travel_mode == "transit":
+            commute += plan_transit_leg(a, b)["minutes"]
+        else:
+            speed_kmh = 30 if travel_mode == "driving" else 5
+            km = haversine_km(a, b)
+            commute += round(km / speed_kmh * 60)
     return stay + commute
+
+
+def estimate_route_legs(ordered_pois, travel_mode: str = "driving") -> List[dict]:
+    """返回相邻点位之间的通勤明细，供路线卡逐段展示。"""
+    legs = []
+    for index, (a, b) in enumerate(zip(ordered_pois, ordered_pois[1:])):
+        km = haversine_km(a, b)
+        if travel_mode == "transit":
+            plan = plan_transit_leg(a, b)
+            legs.append(
+                {
+                    "from_seq": index + 1,
+                    "to_seq": index + 2,
+                    "mode": plan["mode"],
+                    "minutes": int(plan["minutes"]),
+                    "distance_km": round(km, 2),
+                    "detail": plan["detail"],
+                }
+            )
+            continue
+        speed_kmh = 30 if travel_mode == "driving" else 5
+        minutes = int(round(km / speed_kmh * 60))
+        label = "驾车" if travel_mode == "driving" else "步行"
+        legs.append(
+            {
+                "from_seq": index + 1,
+                "to_seq": index + 2,
+                "mode": "drive" if travel_mode == "driving" else "walk",
+                "minutes": minutes,
+                "distance_km": round(km, 2),
+                "detail": f"{label}约 {minutes} 分钟（{km:.1f} 公里）",
+            }
+        )
+    return legs
 
 
 def format_duration(minutes: int) -> str:
