@@ -1,9 +1,9 @@
-/* 模拟地图投影：把 GCJ-02 经纬度线性映射为画布百分比坐标 */
+/* 模拟地图投影：把 GCJ-02 经纬度线性映射为画布百分比坐标（范围覆盖南昌全域九区县） */
 const BOUNDS = {
-  minLng: 115.70,
-  maxLng: 116.02,
-  minLat: 28.55,
-  maxLat: 29.06,
+  minLng: 115.42,
+  maxLng: 116.58,
+  minLat: 28.13,
+  maxLat: 29.15,
 }
 
 export function project(lng, lat) {

@@ -48,6 +48,8 @@
         :favorite-count="favoriteCount"
         @toggle-type="$emit('toggle-type', $event)"
         @toggle-district="$emit('toggle-district', $event)"
+        @toggle-all-types="$emit('toggle-all-types')"
+        @toggle-all-districts="$emit('toggle-all-districts')"
         @toggle-favorite-only="$emit('toggle-favorite-only')"
         @toggle-hide-visited="$emit('toggle-hide-visited')"
         @add-favorites="$emit('add-favorites')"
@@ -93,6 +95,8 @@ defineEmits([
   "toggle-mark",
   "toggle-type",
   "toggle-district",
+  "toggle-all-types",
+  "toggle-all-districts",
   "toggle-favorite-only",
   "toggle-hide-visited",
   "add-favorites",
@@ -117,10 +121,13 @@ defineEmits([
   display: flex;
   flex-direction: column;
   gap: 10px;
+  /* 透明容器不拦截地图点击；仅按钮和实际展开的面板接收事件 */
+  pointer-events: none;
 }
 .sb-buttons {
   display: flex;
   gap: 8px;
+  pointer-events: auto;
 }
 .sb-btn {
   position: relative;
@@ -178,6 +185,10 @@ defineEmits([
   gap: 10px;
   flex: 1;
   min-height: 0;
+  pointer-events: none;
+}
+.sb-panels > :deep(*) {
+  pointer-events: auto;
 }
 
 @media (max-width: 900px) {

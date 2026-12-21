@@ -45,6 +45,8 @@ function onInput() {
   gap: 8px;
   padding: 0 16px;
   z-index: 30;
+  transition: border-color 0.2s var(--ease), box-shadow 0.2s var(--ease),
+    background 0.2s var(--ease);
 }
 .search-bar svg {
   width: 17px;
@@ -54,6 +56,10 @@ function onInput() {
   stroke-width: 2;
   stroke-linecap: round;
   flex: none;
+  transition: stroke 0.2s var(--ease);
+}
+.search-bar:focus-within svg {
+  stroke: var(--accent);
 }
 input {
   flex: 1;
@@ -68,7 +74,10 @@ input::placeholder {
   color: var(--text-3);
 }
 .search-bar:focus-within {
-  border-color: var(--accent);
+  border-color: transparent;
+  background: linear-gradient(var(--glass-bg-strong), var(--glass-bg-strong))
+      padding-box,
+    var(--accent-gradient) border-box;
   box-shadow: 0 0 0 4px var(--accent-soft), var(--shadow-m);
 }
 

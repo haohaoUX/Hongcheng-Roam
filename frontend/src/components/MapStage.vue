@@ -30,5 +30,7 @@ defineExpose({
   resetView: () => (mode.value === "amap" ? amapRef.value?.resetView() : false),
   focusPoi: (poi) =>
     mode.value === "amap" ? amapRef.value?.focusPoi(poi) : false,
+  fitVisible: () =>
+    mode.value === "amap" ? amapRef.value?.fitVisible() : false,
 })
 </script>

@@ -44,7 +44,8 @@ const isPlan = computed(() => route.path === "/plan")
   left: 7px;
   width: calc(50% - 7px);
   border-radius: 22px;
-  background: var(--accent-soft);
+  background: var(--accent-gradient-soft);
+  box-shadow: inset 0 0 0 1px rgba(10, 132, 255, 0.1);
   transition: transform 0.35s var(--spring);
 }
 .nav-pill.slide {

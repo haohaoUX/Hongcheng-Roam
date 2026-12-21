@@ -3,7 +3,7 @@
     <div
       v-if="poi"
       class="detail-card glass"
-      :class="{ dragging }"
+      :class="['type-' + poi.type, { dragging }]"
       :style="{ '--drag-y': dragY + 'px' }"
     >
       <div
@@ -62,8 +62,7 @@
         </div>
         <div class="dc-sub">
           <span class="tag">{{ typeLabel(poi.type) }}</span>
-          <span>|</span>
-          <span>{{ poi.district }}</span>
+          <span class="dc-district">{{ poi.district }}</span>
         </div>
 
         <div class="dc-tags">
@@ -100,7 +99,17 @@
           />
         </div>
 
-        <p v-if="poi.description" class="dc-desc">{{ poi.description }}</p>
+        <p v-if="descParts.main" class="dc-desc">{{ descParts.main }}</p>
+
+        <div v-if="descParts.tip" class="dc-tip">
+          <span class="dc-tip-label">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10c.7.7 1 1.3 1 2h6c0-.7.3-1.3 1-2a6 6 0 0 0-4-10Z" />
+            </svg>
+            贴士
+          </span>
+          <p class="dc-tip-text">{{ descParts.tip }}</p>
+        </div>
 
         <div class="dc-info">
           <div v-if="poi.open_time" class="dc-row">
@@ -163,7 +172,7 @@
 </template>
 
 <script setup>
-import { ref, watch } from "vue"
+import { computed, ref, watch } from "vue"
 
 const TYPE_LABELS = {
   spot: "景点",
@@ -192,6 +201,13 @@ const emit = defineEmits([
   "remove-tag",
 ])
 const typeLabel = (t) => TYPE_LABELS[t]
+
+const descParts = computed(() => {
+  const raw = props.poi?.description || ""
+  const match = raw.match(/^(.*?)\n?贴士[：:]\s*([\s\S]*)$/)
+  if (!match) return { main: raw, tip: "" }
+  return { main: match[1].trim(), tip: match[2].trim() }
+})
 
 const tagInput = ref("")
 watch(
@@ -236,23 +252,42 @@ function onGripUp(e) {
 
 <style scoped>
 .detail-card {
+  --type-color: var(--accent);
+  --type-soft: var(--accent-soft);
   position: absolute;
   right: 22px;
   top: 50%;
-  width: 330px;
+  width: 344px;
   transform: translateY(-50%);
   border-radius: var(--r-xl);
+  border-top: 3px solid var(--type-color);
   z-index: 22;
   max-height: calc(100% - 180px);
   display: flex;
   flex-direction: column;
   overflow: hidden;
 }
+.detail-card.type-spot {
+  --type-color: var(--c-spot);
+  --type-soft: rgba(10, 132, 255, 0.13);
+}
+.detail-card.type-food {
+  --type-color: var(--c-food);
+  --type-soft: rgba(255, 149, 0, 0.15);
+}
+.detail-card.type-leisure {
+  --type-color: var(--c-leisure);
+  --type-soft: rgba(52, 199, 89, 0.16);
+}
+.detail-card.type-facility {
+  --type-color: var(--c-facility);
+  --type-soft: rgba(142, 142, 147, 0.16);
+}
 .dc-grip {
   display: none;
 }
 .dc-body {
-  padding: 18px;
+  padding: 18px 20px 14px;
   overflow-y: auto;
   flex: 1;
   min-height: 0;
@@ -269,8 +304,10 @@ function onGripUp(e) {
   flex: none;
 }
 .dc-name {
-  font-size: 18px;
+  font-size: 19.5px;
   font-weight: 600;
+  line-height: 1.32;
+  letter-spacing: -0.2px;
 }
 .mark-btn {
   width: 34px;
@@ -313,22 +350,46 @@ function onGripUp(e) {
   stroke: var(--c-leisure);
 }
 .dc-sub {
-  font-size: 12px;
+  font-size: 12.5px;
   color: var(--text-2);
-  margin-top: 4px;
+  margin-top: 8px;
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 9px;
 }
 .dc-sub .tag {
-  color: var(--accent);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--type-soft);
+  color: var(--type-color);
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.35;
+}
+.dc-sub .tag::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--type-color);
+  flex: none;
+}
+.dc-district {
+  display: inline-flex;
+  align-items: center;
+  padding-left: 9px;
+  border-left: 1px solid var(--line);
+  line-height: 1.35;
 }
 .dc-tags {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 6px;
-  margin-top: 11px;
+  gap: 7px;
+  margin-top: 10px;
 }
 .dc-tag {
   display: inline-flex;
@@ -371,8 +432,8 @@ function onGripUp(e) {
   color: var(--text-3);
 }
 .dc-note {
-  margin-top: 12px;
-  padding: 9px 10px 10px;
+  margin-top: 14px;
+  padding: 10px 11px 11px;
   border-radius: var(--r-m);
   background: var(--glass-inner);
 }
@@ -389,14 +450,14 @@ function onGripUp(e) {
 }
 .dc-note-input {
   width: 100%;
-  height: 28px;
+  height: 31px;
   padding: 0 8px;
   border-radius: 8px;
   border: 1px solid var(--line);
   outline: none;
   background: var(--glass-bg-strong);
   color: var(--text);
-  font-size: 12px;
+  font-size: 12.5px;
 }
 .dc-note-input:focus {
   border-color: var(--accent);
@@ -405,51 +466,113 @@ function onGripUp(e) {
   color: var(--text-3);
 }
 .dc-desc {
-  font-size: 13.5px;
-  line-height: 1.65;
+  font-size: 14px;
+  line-height: 1.66;
   color: var(--text);
-  margin-top: 12px;
+  margin-top: 11px;
+  white-space: pre-line;
 }
-.dc-info {
-  margin-top: 14px;
+.dc-tip {
+  margin-top: 10px;
+  padding: 8px 10px;
   display: flex;
-  flex-direction: column;
-  gap: 9px;
+  align-items: flex-start;
+  gap: 8px;
+  border-radius: 12px;
+  background: var(--type-soft);
+  border-left: 3px solid var(--type-color);
 }
-.dc-row {
-  display: flex;
+.dc-tip-label {
+  display: inline-flex;
   align-items: center;
-  gap: 9px;
-  font-size: 13px;
+  gap: 4px;
+  flex: none;
+  margin-top: 1px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--type-color);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.2;
+  box-shadow: 0 2px 6px var(--type-soft);
 }
-.dc-row svg {
-  width: 16px;
-  height: 16px;
-  stroke: var(--text-2);
+.dc-tip-label svg {
+  width: 11px;
+  height: 11px;
+  stroke: currentColor;
   fill: none;
-  stroke-width: 1.8;
+  stroke-width: 2.2;
   stroke-linecap: round;
   stroke-linejoin: round;
-  flex: none;
+}
+.dc-tip-text {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.62;
+  color: var(--text);
+}
+.dc-info {
+  margin-top: 13px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+.dc-row {
+  display: grid;
+  grid-template-columns: 30px minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  column-gap: 8px;
+  align-items: center;
+  min-width: 0;
+  padding: 7px 9px;
+  border-radius: 12px;
+  background: var(--glass-inner);
+  border: 1px solid var(--line);
+}
+.dc-row:last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+.dc-row svg {
+  grid-row: 1 / span 2;
+  align-self: center;
+  width: 30px;
+  height: 30px;
+  padding: 7px;
+  box-sizing: border-box;
+  border-radius: 9px;
+  background: var(--type-soft);
+  stroke: var(--type-color);
+  fill: none;
+  stroke-width: 1.9;
+  stroke-linecap: round;
+  stroke-linejoin: round;
 }
 .dc-row .k {
+  grid-column: 2;
   color: var(--text-2);
-  width: 58px;
-  flex: none;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.3;
 }
 .dc-row .v {
+  grid-column: 2;
   color: var(--text);
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.4;
+  overflow-wrap: anywhere;
 }
 .dc-actions {
   display: flex;
   gap: 8px;
-  padding: 12px 18px 16px;
+  padding: 12px 20px 18px;
 }
 .btn {
   flex: 1;
-  height: 42px;
+  height: 44px;
   border-radius: var(--r-m);
-  font-size: 14px;
+  font-size: 14.5px;
   font-weight: 600;
   display: flex;
   align-items: center;
@@ -470,8 +593,9 @@ function onGripUp(e) {
   transform: scale(0.97);
 }
 .btn-primary {
-  background: var(--accent);
+  background: var(--accent-gradient);
   color: #fff;
+  box-shadow: 0 6px 16px rgba(10, 132, 255, 0.28);
 }
 .btn-primary:disabled {
   background: var(--text-3);
@@ -518,13 +642,13 @@ function onGripUp(e) {
     cursor: grab;
   }
   .dc-body {
-    padding: 12px 16px 14px;
+    padding: 14px 16px 16px;
   }
   .dc-actions {
-    padding: 10px 16px 14px;
+    padding: 10px 16px 16px;
   }
   .dc-name {
-    font-size: 17px;
+    font-size: 18px;
   }
   .fade-enter-from,
   .fade-leave-to {
@@ -540,14 +664,14 @@ function onGripUp(e) {
     max-height: 66vh;
   }
   .dc-body {
-    padding: 10px 14px 12px;
+    padding: 12px 14px 14px;
   }
   .dc-actions {
-    padding: 10px 14px 12px;
+    padding: 10px 14px 14px;
   }
   .btn {
-    height: 40px;
-    font-size: 13.5px;
+    height: 42px;
+    font-size: 14px;
   }
 }
 </style>

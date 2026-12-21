@@ -6,6 +6,8 @@
   --text-3: #aeaeb2;
   --accent: #0a84ff;
   --accent-soft: rgba(10, 132, 255, 0.14);
+  --accent-gradient: linear-gradient(135deg, #0a84ff 0%, #2f8fff 55%, #4fa3ff 100%);
+  --accent-gradient-soft: linear-gradient(135deg, rgba(10, 132, 255, 0.2), rgba(79, 163, 255, 0.08));
   --c-spot: #0a84ff;
   --c-food: #ff9500;
   --c-leisure: #34c759;
@@ -51,6 +53,8 @@
   --text-3: #636366;
   --accent: #409cff;
   --accent-soft: rgba(64, 156, 255, 0.2);
+  --accent-gradient: linear-gradient(135deg, #2f8fff 0%, #4aa2ff 55%, #7cc0ff 100%);
+  --accent-gradient-soft: linear-gradient(135deg, rgba(64, 156, 255, 0.3), rgba(124, 192, 255, 0.1));
   --glass-bg: rgba(28, 28, 30, 0.62);
   --glass-bg-strong: rgba(36, 36, 38, 0.82);
   --glass-inner: rgba(255, 255, 255, 0.06);

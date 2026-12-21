@@ -61,6 +61,26 @@
       />
     </svg>
 
+    <svg
+      v-if="showMetro && metroPaths.length"
+      class="metro-svg"
+      viewBox="0 0 100 100"
+      preserveAspectRatio="none"
+      aria-hidden="true"
+    >
+      <polyline
+        v-for="line in metroPaths"
+        :key="line.id"
+        :points="line.points"
+        fill="none"
+        :stroke="line.color"
+        stroke-width="2.6"
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        vector-effect="non-scaling-stroke"
+      />
+    </svg>
+
     <div class="markers-layer">
       <button
         v-for="poi in pois"
@@ -97,10 +117,11 @@
 </template>
 
 <script setup>
-import { computed, ref } from "vue"
+import { computed, onMounted, ref, watch } from "vue"
 import { MOCK_LAYOUT } from "../utils/mockLayout"
 import { project } from "../utils/projection"
 import { DISTRICT_BOUNDARIES, DISTRICT_NAMES } from "../utils/districts"
+import { fetchTransit } from "../api/transit"
 
 const props = defineProps({
   pois: { type: Array, default: () => [] },
@@ -111,10 +132,45 @@ const props = defineProps({
   visitedIds: { type: Array, default: () => [] },
   districts: { type: Array, default: () => [] },
   activeId: { type: Number, default: null },
+  showMetro: { type: Boolean, default: true },
 })
 defineEmits(["select"])
 
 const hoverId = ref(null)
+const transitLines = ref([])
+
+const metroPaths = computed(() =>
+  transitLines.value.map((line) => ({
+    id: line.id,
+    color: line.color,
+    points: line.stations
+      .map((s) => {
+        const p = project(Number(s.longitude), Number(s.latitude))
+        return `${p.x},${p.y}`
+      })
+      .join(" "),
+  }))
+)
+
+async function loadTransit() {
+  if (transitLines.value.length) return
+  try {
+    const res = await fetchTransit()
+    transitLines.value = res.data?.lines || []
+  } catch {
+    /* 模拟底图下地铁图层加载失败可忽略 */
+  }
+}
+
+onMounted(() => {
+  if (props.showMetro) loadTransit()
+})
+watch(
+  () => props.showMetro,
+  (on) => {
+    if (on) loadTransit()
+  }
+)
 
 const TYPE_LABELS = {
   spot: "景点",
@@ -164,6 +220,15 @@ function layout(poi) {
   inset: 0;
   width: 100%;
   height: 100%;
+}
+.metro-svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: 0.86;
+  z-index: 2;
 }
 .map-svg .road {
   fill: none;

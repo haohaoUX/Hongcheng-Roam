@@ -1,14 +1,8 @@
-/* 南昌市六区边界：本地 GeoJSON（DataV 行政区划数据），用于行政区高亮。 */
+/* 南昌市九区县边界：本地 GeoJSON（DataV 行政区划数据），用于行政区高亮。 */
 import geo from "./nanchangDistricts.json"
+import { DISTRICT_NAMES } from "./filterOptions"
 
-const NAMES = [
-  "东湖区",
-  "西湖区",
-  "红谷滩区",
-  "青云谱区",
-  "青山湖区",
-  "新建区",
-]
+const NAMES = DISTRICT_NAMES
 
 function ringsOf(feature) {
   const polygons =
@@ -24,7 +18,7 @@ function ringsOf(feature) {
   return rings
 }
 
-export const DISTRICT_NAMES = NAMES
+export { DISTRICT_NAMES } from "./filterOptions"
 
 export const DISTRICT_BOUNDARIES = Object.fromEntries(
   geo.features

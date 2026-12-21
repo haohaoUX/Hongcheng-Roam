@@ -1,10 +1,22 @@
 <template>
-  <div class="selected-panel glass">
-    <div class="sp-head">
+  <div class="selected-panel glass" :class="{ collapsed: minimized }">
+    <button
+      type="button"
+      class="sp-head"
+      :title="minimized ? '展开待选点位' : '最小化待选点位'"
+      :aria-expanded="!minimized"
+      @click="minimized = !minimized"
+    >
       <span class="sp-title">待选点位</span>
-      <span class="sp-count">已选择：{{ totalCount }} 个</span>
-    </div>
+      <span class="sp-head-right">
+        <span class="sp-count">已选择：{{ totalCount }} 个</span>
+        <svg class="sp-toggle" viewBox="0 0 24 24" aria-hidden="true">
+          <path d="m6 15 6-6 6 6" />
+        </svg>
+      </span>
+    </button>
 
+    <div v-show="!minimized" class="sp-body">
     <div class="sp-tools">
       <button
         v-for="f in FILTERS"
@@ -110,6 +122,7 @@
       </button>
       <button class="text-btn" @click="$emit('clear')">一键清空</button>
     </div>
+    </div>
   </div>
 </template>
 
@@ -126,6 +139,7 @@ const listFilter = ref("all")
 const tagFilter = ref("")
 const dragFrom = ref(-1)
 const dragOver = ref(-1)
+const minimized = ref(true)
 
 const props = defineProps({
   pois: { type: Array, default: () => [] },
@@ -198,22 +212,46 @@ function onDrop(index) {
 <style scoped>
 .selected-panel {
   flex: 1;
-  min-height: 0;
+  min-height: 46px;
   border-radius: var(--r-l);
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  transition: flex-grow 0.22s var(--ease);
+}
+.selected-panel.collapsed {
+  flex: none;
+  height: 46px;
+}
+.sp-body {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
 }
 .sp-head {
+  width: 100%;
   padding: 13px 14px 10px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   flex: none;
+  text-align: left;
+  cursor: pointer;
+}
+.selected-panel.collapsed .sp-head {
+  height: 46px;
+  padding: 0 14px;
+}
+.sp-head-right {
+  display: flex;
+  align-items: center;
+  gap: 7px;
 }
 .sp-title {
   font-size: 14px;
   font-weight: 600;
+  white-space: nowrap;
 }
 .sp-count {
   font-size: 12px;
@@ -221,6 +259,21 @@ function onDrop(index) {
   background: var(--glass-inner);
   padding: 3px 9px;
   border-radius: 11px;
+  white-space: nowrap;
+}
+.sp-toggle {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  fill: none;
+  stroke: var(--text-2);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 0.2s var(--ease);
+}
+.selected-panel.collapsed .sp-toggle {
+  transform: rotate(180deg);
 }
 .sp-tools {
   display: flex;

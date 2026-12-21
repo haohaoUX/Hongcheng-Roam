@@ -10,6 +10,7 @@
       :visited-ids="state.visitedIds"
       :districts="districts"
       :active-id="activeId"
+      :show-metro="metroOn"
       @select="onSelectPoi"
     />
 
@@ -22,6 +23,19 @@
     <button class="fab theme-btn" title="切换深浅色" @click="toggleTheme">
       <svg viewBox="0 0 24 24">
         <path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8Z" />
+      </svg>
+    </button>
+
+    <button
+      class="fab metro-btn"
+      :class="{ 'is-on': metroOn }"
+      :aria-pressed="metroOn"
+      :title="metroOn ? '隐藏地铁线路' : '显示地铁线路'"
+      @click="toggleMetro"
+    >
+      <svg viewBox="0 0 24 24">
+        <rect x="5" y="3" width="14" height="15" rx="4" />
+        <path d="M5 11h14M9 21l1-3M15 21l-1-3M9 14.5h.01M15 14.5h.01" />
       </svg>
     </button>
 
@@ -50,6 +64,8 @@
       @toggle-drawer="drawerOpen = !drawerOpen"
       @toggle-type="toggleIn(types, $event)"
       @toggle-district="toggleIn(districts, $event)"
+      @toggle-all-types="onToggleAllTypes"
+      @toggle-all-districts="onToggleAllDistricts"
       @toggle-favorite-only="favoriteOnly = !favoriteOnly"
       @toggle-hide-visited="hideVisited = !hideVisited"
       @add-favorites="onAddFavorites"
@@ -119,13 +135,14 @@
 </template>
 
 <script setup>
-import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue"
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue"
 import MapStage from "../components/MapStage.vue"
 import SearchBar from "../components/SearchBar.vue"
 import MapSidebar from "../components/MapSidebar.vue"
 import DetailCard from "../components/DetailCard.vue"
 import NearbyPanel from "../components/NearbyPanel.vue"
 import { fetchNearby, fetchPois } from "../api/poi"
+import { DISTRICT_NAMES, POI_TYPE_VALUES } from "../utils/filterOptions"
 import {
   addSelected,
   addTag,
@@ -149,6 +166,7 @@ const districts = ref(state.filters.districts)
 const keyword = ref("")
 const filterOpen = ref(false)
 const markMode = ref(false)
+const metroOn = ref(true)
 const favoriteOnly = ref(state.filters.favoriteOnly)
 const hideVisited = ref(state.filters.hideVisited)
 const currentPoi = ref(null)
@@ -176,6 +194,16 @@ watch(
   { deep: true }
 )
 
+// 选中行政区后自动把视角移到该区范围内（新扩充的南昌县、进贤县、安义县离主城区较远）
+watch(
+  districts,
+  async () => {
+    await nextTick()
+    if (districts.value.length) mapStage.value?.fitVisible()
+  },
+  { deep: true }
+)
+
 function syncNarrow(event) {
   narrow.value = event.matches
   if (!event.matches) drawerOpen.value = false
@@ -185,7 +213,7 @@ async function loadPois() {
   loading.value = true
   loadError.value = ""
   try {
-    const res = await fetchPois({ page_size: 100 })
+    const res = await fetchPois({ page_size: 200 })
     pois.value = res.data.items
   } catch (e) {
     pois.value = []
@@ -213,9 +241,8 @@ function baseVisible(poi) {
     return false
   if (hideVisited.value && state.visitedIds.includes(poi.poi_id))
     return false
-  if (types.value.length && !types.value.includes(poi.type)) return false
-  if (districts.value.length && !districts.value.includes(poi.district))
-    return false
+  if (!types.value.includes(poi.type)) return false
+  if (!districts.value.includes(poi.district)) return false
   return true
 }
 
@@ -303,6 +330,18 @@ function toggleIn(list, value) {
   else arr.push(value)
 }
 
+function onToggleAllTypes() {
+  const allSelected = POI_TYPE_VALUES.every((t) => types.value.includes(t))
+  types.value = allSelected ? [] : [...POI_TYPE_VALUES]
+  showToast(allSelected ? "已取消全部点位类型" : "已全选点位类型")
+}
+
+function onToggleAllDistricts() {
+  const allSelected = DISTRICT_NAMES.every((d) => districts.value.includes(d))
+  districts.value = allSelected ? [] : [...DISTRICT_NAMES]
+  showToast(allSelected ? "已取消全部行政区" : "已全选行政区")
+}
+
 function toggleMarkMode() {
   markMode.value = !markMode.value
   if (markMode.value) {
@@ -324,6 +363,11 @@ function onToggleFilter() {
 function onToggleMark() {
   toggleMarkMode()
   if (narrow.value) drawerOpen.value = true
+}
+
+function toggleMetro() {
+  metroOn.value = !metroOn.value
+  showToast(metroOn.value ? "已显示地铁线路" : "已隐藏地铁线路")
 }
 
 function onSearch(kw) {
@@ -456,7 +500,7 @@ function onNearbySelect(poiId) {
 
 function onReset() {
   mapStage.value?.resetView()
-  showToast("视角已复位至南昌全域")
+  showToast("视角已复位至默认城区视角")
 }
 </script>
 
@@ -485,6 +529,22 @@ function onReset() {
 .theme-btn {
   right: 18px;
   top: 16px;
+}
+.metro-btn {
+  right: 18px;
+  top: 68px;
+  opacity: 0.72;
+  transition: opacity 0.2s var(--ease), background 0.2s var(--ease),
+    transform 0.15s var(--ease);
+}
+.metro-btn.is-on {
+  opacity: 1;
+  background: var(--accent);
+  border-color: transparent;
+  box-shadow: 0 6px 16px rgba(10, 132, 255, 0.32);
+}
+.metro-btn.is-on svg {
+  stroke: #fff;
 }
 .reset-btn {
   right: 18px;
@@ -553,6 +613,9 @@ function onReset() {
   .theme-btn {
     right: 14px;
   }
+  .metro-btn {
+    right: 14px;
+  }
   .reset-btn {
     right: 14px;
     bottom: 100px;
@@ -565,6 +628,10 @@ function onReset() {
   .theme-btn {
     right: 12px;
     top: 64px;
+  }
+  .metro-btn {
+    right: 12px;
+    top: 114px;
   }
   .reset-btn {
     right: 12px;
