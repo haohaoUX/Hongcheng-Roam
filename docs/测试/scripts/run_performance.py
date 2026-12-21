@@ -73,17 +73,17 @@ def statistics_median(values: list[float]) -> float:
 
 
 def main() -> None:
-    status, payload = request("GET", "/api/pois?page_size=100")
+    status, payload = request("GET", "/api/pois?page_size=200")
     assert status == 200, payload
     pois = [p for p in payload["data"]["items"] if p["type"] != "facility"]
     ids15 = [p["poi_id"] for p in pois[:15]]
     assert len(ids15) == 15, ids15
 
     results = []
-    results.append(measure("GET /api/pois?page_size=100", lambda: request("GET", "/api/pois?page_size=100"), 100))
+    results.append(measure("GET /api/pois?page_size=200", lambda: request("GET", "/api/pois?page_size=200"), 100))
     results.append(measure(
-        "GET /api/pois?district=东湖区&type=spot&page_size=100",
-        lambda: request("GET", "/api/pois?district=%E4%B8%9C%E6%B9%96%E5%8C%BA&type=spot&page_size=100"),
+        "GET /api/pois?district=东湖区&type=spot&page_size=200",
+        lambda: request("GET", "/api/pois?district=%E4%B8%9C%E6%B9%96%E5%8C%BA&type=spot&page_size=200"),
         100,
     ))
 

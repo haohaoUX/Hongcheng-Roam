@@ -7,15 +7,16 @@
 | 文件 | 生成方式 | 关键内容 | 对应用例 / 指标 |
 | --- | --- | --- | --- |
 | `api_test_results.json` | `run_api_tests.py` | 30 条接口用例逐条结果（`case_id` / `fr` / `expected` / `actual` / `status` / `evidence`） | TC-API-001～030，SRS 第 7 章接口验收 |
-| `performance_results.json` | `run_performance.py` | 4 组接口各 100 次调用的 median / P95 / max，错误数 0 | NFR-PERF-05（P95 ≤ 300 ms） |
-| `frontend_performance.json` | 浏览器 Navigation / Paint Timing，连续刷新 3 次取中位 | FCP 116 ms、load 381.6 ms | 首屏加载（SRS 5.1，不含瓦片下载） |
-| `frontend_ui_perf.json` | 底部导航切换 10 次，两帧 `requestAnimationFrame` 计时 | map→plan 中位 19.4 ms、plan→map 43.9 ms、最大 86.4 ms | NFR-PERF-06（页面切换 ≤ 300 ms） |
-| `build_result.txt` | `npm run build` | vite 5.4.21，60 modules，JS 216.35 kB（gzip 77.13 kB） | 前端生产构建验收 |
-| `db_snapshot.json` | `export_db_snapshot.py` | 7 张表、37 点位（景点 22 / 正餐 8 / 休闲 4 / 配套 3）、6 个行政区、2 条基线路线 | 数据一致性与回归基线 |
-| `ui-map-37.png` | 手工截图 | 地图页 37 个点位与四类 Marker 配色 | TC-FR-01 |
-| `ui-filter-eastlake.png` | 手工截图 | 东湖区 + 景点筛选结果 | TC-FR-08 / TC-FR-09 |
-| `ui-marker-mode.png` | 手工截图 | Marker 模式切换 | TC-FR-05 |
-| `ui-route3.png` | 手工截图 | 3 点位路线生成与查看 | TC-FR-21 |
+| `performance_results.json` | `run_performance.py` | 4 组接口各 100 次调用的 median / P95 / max，错误数 0（108 点位版本：列表 P95 30.07 ms、筛选 24.34 ms、路线详情 22.02 ms、15 点位生成 88.00 ms） | NFR-PERF-05（P95 ≤ 300 ms） |
+| `frontend_performance.json` | 浏览器 Navigation / Paint Timing，连续刷新 3 次取中位（81 点位版本实测基线） | FCP 132 ms、load 496.6 ms | 首屏加载（SRS 5.1，不含瓦片下载） |
+| `frontend_ui_perf.json` | 底部导航切换 10 次，两帧 `requestAnimationFrame` 计时（81 点位版本实测基线） | map→plan 中位 12.6 ms、plan→map 33.5 ms、最大 36.4 ms；NFR-PERF-04 引用 15 点位生成 P95 88.00 ms | NFR-PERF-06（页面切换 ≤ 200 ms） |
+| `build_result.txt` | `npm run build` | vite 5.4.21；12-07 初测 JS 216.35 kB / CSS 36.03 kB；12-18 视觉改进复测 JS 217.96 kB / CSS 37.92 kB（60 modules）；12-18 扩容至 81 点位后复测 JS 220.00 kB（gzip 78.45 kB）/ CSS 38.69 kB（gzip 7.58 kB）；筛选面板改进 61 modules，CSS 39.74 kB / 1.29 s；点击穿透修复 CSS 39.85 kB / 1.15 s；详情卡视觉优化 JS 221.64 kB / CSS 42.00 kB / 1.00 s；待选点位默认收起 JS 221.64 kB / CSS 42.00 kB / 1.02 s；12-18 项目完工共同测试改进（108 点位 / 地铁图层 / 真实地图路线 / 步行 + 地铁）后复测 65 modules，JS 228.61 kB（gzip 81.95 kB）/ CSS 44.48 kB（gzip 8.52 kB），1.11 s（见文末追加记录） | 前端生产构建验收 |
+| `db_snapshot.json` | `export_db_snapshot.py` | 7 张表、108 点位（景点 63 / 正餐 20 / 休闲 12 / 配套 13）、9 个行政区、3 条基线路线 | 数据一致性与回归基线 |
+| `ui-map-108.png` | 浏览器截图 | 地图页 108 个点位、四类 Marker 配色与地铁 1—4 号线图层（935×703） | TC-FR-01 / TC-FR-02 |
+| `ui-map-81.png` | 历史截图 | 81 点位版本地图页（保留作扩容前对照） | 历史对照 |
+| `ui-filter-eastlake.png` | 手工截图 | 东湖区 + 景点筛选结果（7 个景点，含行政区边界与自动聚焦）；筛选面板最多占侧栏一半且可滚动，分组标题深色加粗并带全选 / 全不选胶囊，选项文字保持原样式 | TC-FR-03 / TC-FR-04 / TC-FR-08 / TC-FR-09 / TC-FR-10 |
+| `ui-marker-mode.png` | 手工截图 | Marker 模式切换（待选 3 个点位，仅显示 3 个 Marker） | TC-FR-05 |
+| `ui-route3.png` | 手工截图 | 3 点位路线生成与查看（路线 3 展开：4 小时 7 分钟） | TC-FR-21 |
 
 ## 二、阅读说明
 
@@ -23,3 +24,5 @@
 - `db_snapshot.json` 的 `db_path` 记录导出时所在机器上的数据库绝对路径，用于回溯同一份库文件；文件内不含账号、密钥等敏感信息，仓库也不跟踪 `.sqlite3` 本体。
 - 证据均为纯数据（JSON / TXT）与截图（PNG），可直接用文本编辑器或看图工具复核，无需依赖脚本运行。
 - 重跑脚本会覆盖同名文件，覆盖后请同步更新《测试报告》第四章中的数字，并在提交说明里写清重跑时间。
+- 2026-12-18 复测记录：项目完工后小组四人共同测试研讨并完成视觉与动效改进，`ui-map-81.png`（新建）、`ui-filter-eastlake.png`、`ui-route3.png`、`ui-marker-mode.png` 四张截图均为当日以 81 点位新版界面重新截取（935×703）；`ui-map-37.png` 已由 `ui-map-81.png` 取代并删除；`build_result.txt` 在保留 12-07 初测与 12-18 视觉改进记录的基础上，追加了 12-18 小组讨论扩容至 81 点位后的构建输出；随后完成筛选面板改进（面板最多占侧栏一半并可滚动、分组标题一键全选 / 全不选且默认全选、仅大项标题加粗加深而选项文字不变），追加 61 modules 构建记录并覆盖更新 `ui-filter-eastlake.png`；接口、性能、首屏与页面切换证据均在 81 点位版本重跑；随后修复待选面板最小化后原面板区域透明容器拦截地图点击的问题（侧栏容器 pointer-events: none，按钮与可见面板单独接收事件），追加 61 modules / CSS 39.85 kB 构建记录；随后完成详情卡视觉优化（按点位类型使用专属色，贴士独立色块，开放时间 / 停留时长 / 门票 / 消费参考改为双列信息卡），追加 61 modules / JS 221.64 kB / CSS 42.00 kB 构建记录；随后将待选点位面板默认改为收起（点击标题栏展开 / 最小化），追加 61 modules / 1.02 s 构建记录；测试结论未变（40 通过 / 3 部分通过 / 3 未执行）。
+- 2026-12-18 项目完工共同测试改进复测：点位由 81 个扩充至 108 个（新增 27 个，其中南昌县 +6、进贤县 +4、安义县 +4 及南昌东站 / 南昌南站 / 进贤南站等），新增地铁 1—4 号线图层（`GET /api/transit`，4 条线、108 个去重站名）、规划页真实高德路线地图（`RouteMap.vue`）与「步行 + 地铁」出行方式；重新导出 `db_snapshot.json`（108 点位、9 区县、3 条基线路线）、重跑 `run_api_tests.py`（30/30 通过）与 `run_performance.py`（15 点位生成 P95 88.00 ms，100 次无错误）、追加 65 modules 构建记录，并新截 `ui-map-108.png`（地图页 108 点位 + 地铁图层）；`ui-map-81.png` 保留为扩容前对照。前端首屏与页面切换计时沿用 81 点位基线，108 点位版本已通过构建与地图 / 规划页浏览器实测。测试结论未变（40 通过 / 3 部分通过 / 3 未执行，必测 13/14，NFR-COMPAT-01 部分通过）。
